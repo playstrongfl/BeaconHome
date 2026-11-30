@@ -590,7 +590,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         right.setClipChildren(false);
         // The active Nuvio profile's picture; Select lists the profiles to switch to. Hidden until a Nuvio app
         // offers its profiles to launchers (Nuvio Beacon does; official Nuvio doesn't yet).
-        right.addView(buildProfileButton(), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
+        // Nuvio profile button removed: on classic Nuvio there are no launcher profiles.
         right.addView(roundButton(Icon.HDMI, "HDMI", v -> openHdmi()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         wifiIcon = new Icon(this, Icon.WIFI);
         View wifi = V.iconButton(this, wifiIcon, t(R.string.wifi));
@@ -1915,7 +1915,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         });
         t.setOnClickListener(v -> Nuvio.open(this, it));
-        t.setOnLongClickListener(v -> cwMenu(it));
+        // Continue-watching long-press menu removed: its actions need Nuvio Beacon.
         return t;
     }
 
@@ -2942,7 +2942,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
             });
             p.setOnClickListener(v -> Nuvio.open(this, it));
-            p.setOnLongClickListener(v -> cwMenu(it));
+            // Continue-watching long-press menu removed: its actions need Nuvio Beacon.
             addToRow(cwRow, p);
         }
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
