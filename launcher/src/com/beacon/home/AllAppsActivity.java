@@ -69,7 +69,9 @@ public class AllAppsActivity extends Activity {
                 if (isFinishing() || samePackages(apps, allApps)) return;
                 int idx = 0, n = 0;
                 for (int r = 1; r < list.getChildCount(); r++) {
-                    ViewGroup row = (ViewGroup) list.getChildAt(r);
+                    View child = list.getChildAt(r);
+                    if (!(child instanceof LinearLayout)) continue; // skip category headers
+                    ViewGroup row = (ViewGroup) child;
                     for (int c = 0; c < row.getChildCount(); c++) { if (row.getChildAt(c).hasFocus()) idx = n; n++; }
                 }
                 restoreIdx = idx;
@@ -86,19 +88,32 @@ public class AllAppsActivity extends Activity {
         return true;
     }
 
+    /** Display names for the app categories, in the order the rows appear. */
+    private static final String[][] CATS = {
+            {Apps.WATCH, "Watch"}, {Apps.PLAY, "Games"}, {Apps.LISTEN, "Music"},
+            {Apps.TOOLS, "Tools"}, {Apps.OTHER, "Other"},
+    };
+
     private void build(List<Apps.App> apps) {
         loaded = true;
         list.removeAllViews();
+        firstRow = null;
         list.addView(V.text(this, L.s(this, R.string.all_apps), 24, 800, V.TEXT));
+        ((LinearLayout.LayoutParams) list.getChildAt(0).getLayoutParams()).bottomMargin = V.dp(16);
         allApps = apps;
         View first = null;
-        List<Apps.App> sorted = new java.util.ArrayList<>(apps);
-        java.util.Collections.sort(sorted, (x, y) -> x.label.compareToIgnoreCase(y.label));
-        {
-            List<Apps.App> in = sorted;
-            ((LinearLayout.LayoutParams) list.getChildAt(0).getLayoutParams()).bottomMargin = V.dp(16);
-            int per = 5, gap = V.dp(12);
-            int w = (U.W - V.dp(96) - gap * (per - 1)) / per, ht = Math.round(w * 9f / 16f);
+        int per = 5, gap = V.dp(12);
+        int w = (U.W - V.dp(96) - gap * (per - 1)) / per, ht = Math.round(w * 9f / 16f);
+        // One labelled row (wrapping every `per` tiles) per category, each sorted A–Z; empty ones are skipped.
+        for (String[] cat : CATS) {
+            List<Apps.App> in = Apps.inCategory(apps, cat[0]);
+            if (in.isEmpty()) continue;
+            java.util.Collections.sort(in, (x, y) -> x.label.compareToIgnoreCase(y.label));
+            TextView head = V.text(this, cat[1], 15, 800, V.TEXT);
+            LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+            hp.topMargin = V.dp(6);
+            hp.bottomMargin = V.dp(10);
+            list.addView(head, hp);
             LinearLayout row = null;
             for (int i = 0; i < in.size(); i++) {
                 if (i % per == 0) {
@@ -119,7 +134,9 @@ public class AllAppsActivity extends Activity {
         if (restoreIdx >= 0) { // after an uninstall: keep the selection where it was (or on the last icon)
             List<View> tiles = new java.util.ArrayList<>();
             for (int r = 1; r < list.getChildCount(); r++) {
-                ViewGroup row = (ViewGroup) list.getChildAt(r);
+                View child = list.getChildAt(r);
+                if (!(child instanceof LinearLayout)) continue; // skip category headers
+                ViewGroup row = (ViewGroup) child;
                 for (int c = 0; c < row.getChildCount(); c++) tiles.add(row.getChildAt(c));
             }
             View target = tiles.isEmpty() ? null : tiles.get(Math.min(restoreIdx, tiles.size() - 1));
