@@ -59,6 +59,8 @@ import java.util.Set;
 public class GuideActivity extends Activity {
     private static final String TAG = "BeaconGuide";
     static final String P_SRC = "guide_src", P_FAV = "guide_fav", P_LAST = "guide_last", P_CAT = "guide_cat", P_LANG = "guide_lang", P_CC = "guide_cc", P_SRC_F = "guide_srcf";
+    /** A pseudo-country that shows your favourites from every country at once. */
+    static final String FAV_CC = "favs";
     static final Map<String, String> SOURCES = new LinkedHashMap<>();
     static {
         String[] l = {"samsung","Samsung TV Plus","pluto","Pluto TV","roku","Roku Channel","freetv","Free-TV",
@@ -399,14 +401,17 @@ public class GuideActivity extends Activity {
     private File cacheFile(String name) { return new File(getCacheDir(), "guide_" + name + ".json"); }
 
     private void loadFilters() {
+        if (FAV_CC.equals(country)) { cat = "all"; lang = "all"; srcF = "all"; return; }
         String defLang = "in".equals(country) ? "hin" : ("us".equals(country) || "uk".equals(country) || "ca".equals(country) || "au".equals(country) ? "eng" : "all");
         cat = prefs.getString(P_CAT + "_" + country, "news");
         lang = prefs.getString(P_LANG + "_" + country, defLang);
     }
 
     private void load() {
-        final String cc = country;
         final int token = ++loadToken;
+        loadMetaIfEmpty();
+        if (FAV_CC.equals(country)) { loadFavsAll(token); return; }
+        final String cc = country;
         U.IO.execute(() -> {
             File fc = cacheFile("c_" + cc), fn = cacheFile("now_" + cc);
             try {
@@ -425,6 +430,13 @@ public class GuideActivity extends Activity {
                 Log.w(TAG, "load failed", e);
                 U.MAIN.post(() -> { if (token == loadToken && all.isEmpty()) iTitle.setText(t(R.string.channels_failed)); });
             }
+        });
+    }
+
+    /** Loads the country list and category names once, for the chips and the country picker. */
+    private void loadMetaIfEmpty() {
+        if (!countries.isEmpty() && !catNames.isEmpty()) return;
+        U.IO.execute(() -> {
             if (countries.isEmpty()) {
                 try {
                     JSONObject o = new JSONObject(Http.get(RAW + "countries.json"));
@@ -447,6 +459,55 @@ public class GuideActivity extends Activity {
                     U.MAIN.post(() -> { catNames.putAll(m); updateChips(); });
                 } catch (Exception ignored) {}
             }
+        });
+    }
+
+    /** Builds the channel list from favourites across every country they belong to. */
+    private void loadFavsAll(final int token) {
+        final Set<String> wanted = new HashSet<>(favs);
+        U.IO.execute(() -> {
+            java.util.LinkedHashSet<String> ccs = new java.util.LinkedHashSet<>();
+            for (String k : wanted) { int i = k.indexOf(':'); if (i > 0) ccs.add(k.substring(0, i)); }
+            final List<Ch> combined = new ArrayList<>();
+            for (String cc : ccs) {
+                try {
+                    File fc = cacheFile("c_" + cc);
+                    String chJson = fc.exists() ? new String(Files.readAllBytes(fc.toPath()), StandardCharsets.UTF_8) : Http.get(RAW + "c/" + cc + ".json");
+                    if (!fc.exists()) write(fc, chJson);
+                    JSONArray a = new JSONArray(chJson);
+                    for (int i = 0; i < a.length(); i++) {
+                        JSONObject o = a.getJSONObject(i);
+                        if (o.optInt("x") == 1) continue;
+                        String id = o.optString("id");
+                        if (!wanted.contains(cc + ":" + id)) continue;
+                        Ch c = new Ch();
+                        c.cc = cc; c.id = id; c.name = clean(o.optString("n")); c.logo = o.optString("l", null);
+                        JSONArray cs = o.optJSONArray("c");
+                        if (cs != null) { c.cats = new String[cs.length()]; for (int k = 0; k < cs.length(); k++) c.cats[k] = cs.optString(k); }
+                        JSONArray la = o.optJSONArray("la");
+                        if (la != null) { c.langs = new String[la.length()]; for (int k = 0; k < la.length(); k++) c.langs[k] = la.optString(k); }
+                        c.streams = o.optJSONArray("s");
+                        JSONArray so = o.optJSONArray("o");
+                        if (so != null) { c.srcs = new String[so.length()]; for (int k = 0; k < so.length(); k++) c.srcs[k] = so.optString(k); }
+                        else c.srcs = new String[] {"iptv"};
+                        c.works = o.optInt("v") == 1;
+                        c.guide = o.optInt("g") == 1;
+                        combined.add(c);
+                    }
+                } catch (Exception ignored) {}
+            }
+            Collections.sort(combined, (x, y) -> x.works != y.works ? (x.works ? -1 : 1)
+                    : x.guide != y.guide ? (x.guide ? -1 : 1) : x.name.compareToIgnoreCase(y.name));
+            for (int i = 0; i < combined.size(); i++) combined.get(i).num = i + 1;
+            U.MAIN.post(() -> {
+                if (token != loadToken) return;
+                all.clear(); all.addAll(combined);
+                cat = "all"; lang = "all"; srcF = "all";
+                if (pendingCh == null) { pendingCh = prefs.getString(P_LAST, null); softPending = true; }
+                applyGroup();
+                focusPending();
+                if (all.isEmpty()) { iTitle.setText(t(R.string.no_channels)); iMeta.setText(""); iDesc.setText(""); iNext.setText(""); iChan.setText(""); }
+            });
         });
     }
 
@@ -594,8 +655,12 @@ public class GuideActivity extends Activity {
     }
 
     private void updateChips() {
-        String[] c = countries.get(country);
-        chipCc.setText((c != null ? c[0] + "  " + c[1] : country.toUpperCase(Locale.ROOT)) + "  ▾");
+        if (FAV_CC.equals(country)) {
+            chipCc.setText("★  " + t(R.string.favourites) + "  ▾");
+        } else {
+            String[] c = countries.get(country);
+            chipCc.setText((c != null ? c[0] + "  " + c[1] : country.toUpperCase(Locale.ROOT)) + "  ▾");
+        }
         chipCat.setText(catName(cat) + "  ▾");
         chipLang.setText(langName(lang) + "  ▾");
         chipSrc.setText(srcName(srcF) + "  ▾");
@@ -747,6 +812,31 @@ public class GuideActivity extends Activity {
     private void openCountries() {
         drop.removeAllViews();
         View focusMe = null;
+        if (!favs.isEmpty()) {
+            final LinearLayout r = new LinearLayout(this);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setPadding(V.dp(12), V.dp(9), V.dp(12), V.dp(9));
+            r.setFocusable(true);
+            boolean on = FAV_CC.equals(country);
+            TextView n = V.text(this, (on ? "✓  " : "") + "★  " + t(R.string.favourites), 13, 700, on ? V.accent() : V.TEXT);
+            n.setSingleLine(true);
+            r.addView(n, new LinearLayout.LayoutParams(0, -2, 1f));
+            r.addView(V.text(this, String.valueOf(favs.size()), 10.5f, 600, 0x80FFFFFF));
+            r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+            r.setOnClickListener(v -> {
+                closeDrop();
+                if (FAV_CC.equals(country)) return;
+                country = FAV_CC;
+                prefs.edit().putString(P_CC, country).apply();
+                loadFilters();
+                all.clear(); rows.clear(); grid.setRows(rows);
+                iTitle.setText(t(R.string.favourites)); iMeta.setText(""); iDesc.setText(""); iNext.setText(""); iChan.setText("");
+                updateChips();
+                load();
+            });
+            drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
+            if (on) focusMe = r;
+        }
         for (final Map.Entry<String, String[]> e : countries.entrySet()) {
             final String[] c = e.getValue();
             final LinearLayout r = new LinearLayout(this);
@@ -774,8 +864,8 @@ public class GuideActivity extends Activity {
             drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
             if (on) focusMe = r;
         }
-        if (countries.isEmpty()) return;
-        showDrop(chipCc, countries.size(), focusMe);
+        if (countries.isEmpty() && favs.isEmpty()) return;
+        showDrop(chipCc, countries.size() + (favs.isEmpty() ? 0 : 1), focusMe);
     }
 
     private void closeDrop() {
