@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
  * compared with when this copy was installed.
  */
 final class Updater {
-    static final String REPO = "antgash/BeaconHome";
+    static final String REPO = "playstrongfl/BeaconHome";
     static final String P_AUTO = "update_check";
     static final String P_LAST = "update_last";
     static final String P_PEND_CODE = "update_pend_code";

@@ -543,7 +543,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout menu = V.pill(this, 34, 12, 12);
         Icon mi = new Icon(this, Icon.BEACON);
         menu.addView(mi, new LinearLayout.LayoutParams(V.dp(14), V.dp(14)));
-        TextView mt = V.text(this, "beacon", 15, 800, V.TEXT);
+        TextView mt = V.text(this, "sereno", 15, 800, V.TEXT);
         mt.setLetterSpacing(-0.02f);
         menu.addView(mt, lp(U.WRAP, U.WRAP, 7, 0, 6, 0));
         Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
@@ -1474,10 +1474,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menuRefreshers.clear();
         changelogClosers.clear();
         String[] titles = {"look", t(R.string.page_look), "system", t(R.string.page_system), "screensaver", t(R.string.page_screensaver), "sound", t(R.string.page_sound), "weather", t(R.string.page_weather), "updates", t(R.string.page_updates)};
-        String title = "beacon";
+        String title = "Sereno";
         for (int i = 0; i < titles.length; i += 2) if (titles[i].equals(page)) title = titles[i + 1];
         menuPanel.addView(V.text(this, title, 24, 800, V.TEXT));
-        menuPanel.addView(V.dim(V.caps(this, page == null ? t(R.string.homescreen_settings) : "beacon", 9, V.TEXT), 0.55f), lp(U.WRAP, U.WRAP, 0, 2, 0, 14));
+        menuPanel.addView(V.dim(V.caps(this, page == null ? t(R.string.homescreen_settings) : "Sereno", 9, V.TEXT), 0.55f), lp(U.WRAP, U.WRAP, 0, 2, 0, 14));
 
         if (page == null) {
             int mins = prefs.getInt(U.P_AMBIENT_MIN, 3);
@@ -1489,7 +1489,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(hubRow(Icon.SUN, t(R.string.page_weather), t(prefs.getBoolean("weather", true) ? R.string.wx_shown : R.string.wx_hidden) + " \u00b7 " + (TextUtils.isEmpty(city) ? t(R.string.wx_auto_loc) : city), () -> openMenuPage("weather")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.GEAR, t(R.string.page_system), t(R.string.hub_system_sub), () -> openMenuPage("system")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.CHECK, t(R.string.page_updates), t(Updater.pending(this) ? R.string.hub_updates_pending : R.string.hub_updates_sub), () -> openMenuPage("updates")), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-            menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  \u00b7  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
+            menuPanel.addView(V.dim(V.text(this, "sereno " + versionName() + "  \u00b7  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
             menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back_to_close), null, this::closeMenu), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
             return;
         }
@@ -1548,7 +1548,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.EYE, t(R.string.hide_svc_row), "svc_off", false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() ? "Sereno" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.APPS, t(R.string.show_hidden), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
                 android.content.SharedPreferences.Editor e = prefs.edit();
