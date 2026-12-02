@@ -36,8 +36,11 @@ public class HomeButtonService extends AccessibilityService {
         // While an app is installing, the install-confirm screen is up; don't snap Home over it.
         if (Updater.installPending(this)) return;
         // Only the stock home *screen* itself, not its other screens.
+        // Includes the Tungsten "setupwraith" recovery home used as the built-in launcher on some
+        // Google TVs (e.g. TCL), so Sereno can take over as home there the way it does on Google's own launcher.
         if ((pkg.equals("com.google.android.tvlauncher") && cls.endsWith("MainActivity"))
-                || (pkg.equals("com.google.android.apps.tv.launcherx") && cls.endsWith("HomeActivity"))) {
+                || (pkg.equals("com.google.android.apps.tv.launcherx") && cls.endsWith("HomeActivity"))
+                || (pkg.equals("com.google.android.tungsten.setupwraith") && cls.endsWith("RecoveryActivity"))) {
             goHome();
         }
     }
