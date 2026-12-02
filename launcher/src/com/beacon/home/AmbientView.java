@@ -59,7 +59,7 @@ final class AmbientView extends FrameLayout {
         Icon mi = new Icon(c, Icon.LIGHTHOUSE);
         mi.setColor(U.alpha(V.TEXT, 0.7f));
         mark.addView(mi, new LinearLayout.LayoutParams(V.dp(12), V.dp(12)));
-        TextView mt = V.text(c, "sereno", 14, 800, U.alpha(V.TEXT, 0.7f));
+        TextView mt = V.text(c, "lume", 14, 800, U.alpha(V.TEXT, 0.7f));
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
         mp.leftMargin = V.dp(6);
         mark.addView(mt, mp);

@@ -215,7 +215,7 @@ final class Updater {
             if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                 Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
                 if (confirm != null) {
-                    markInstallPending(c); // keep Sereno from snapping over the install dialog
+                    markInstallPending(c); // keep Lume from snapping over the install dialog
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     try { c.startActivity(confirm); } catch (Throwable ignored) {}
                 }
@@ -228,7 +228,7 @@ final class Updater {
     }
 
     /**
-     * While the system's install-confirm screen is up, Sereno (the home app) must NOT snap itself back to the
+     * While the system's install-confirm screen is up, Lume (the home app) must NOT snap itself back to the
      * front, or it covers the dialog before you can tap Install. Set when the confirm is launched; cleared when
      * the installer answers. HomeButtonService checks this and leaves the installer alone for a short window.
      */
@@ -245,7 +245,7 @@ final class Updater {
         return t > 0 && System.currentTimeMillis() - t < 90 * 1000L;
     }
 
-    /** True for 15 minutes after an update was started: Sereno should come back to the front. */
+    /** True for 15 minutes after an update was started: Lume should come back to the front. */
     static boolean reopenWanted(Context c) {
         long t = c.getSharedPreferences("beacon_restart", 0).getLong("t", 0);
         return t > 0 && System.currentTimeMillis() - t < 15 * 60 * 1000L;

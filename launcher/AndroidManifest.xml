@@ -34,7 +34,7 @@
     </queries>
 
     <application
-        android:label="Sereno"
+        android:label="Lume"
         android:icon="@drawable/icon"
         android:banner="@drawable/banner"
         android:allowBackup="false"
@@ -69,7 +69,7 @@
         <service
             android:name="com.beacon.home.BeaconDream"
             android:exported="true"
-            android:label="Sereno"
+            android:label="Lume"
             android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter>
                 <action android:name="android.service.dreams.DreamService" />
