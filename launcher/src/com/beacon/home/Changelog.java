@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Card sizes & app filter", "Dec 1", "Resize Continue watching, and choose which apps appear there", null,
+                    Icon.SLIDERS, "Appearance > Card size sets Continue watching to Small, Regular or Large, for pills, circles and cards alike",
+                    Icon.PLAY, "System > Continue watching apps lets you hide any app you don't want showing up there",
+                    Icon.MOON, "The screensaver now shows the Sereno name"),
             new Entry("Settings per profile", "Nov 29", "Language, look and sounds follow your Nuvio profile", null,
                     Icon.NUVIO, "Switch profiles and beacon switches to that profile's language, theme, styles, dock, streaming row and sounds",
                     Icon.CHECK, "Changes you make carry over to every profile that hasn't changed that setting itself, so several profiles of your own only need setting up once",

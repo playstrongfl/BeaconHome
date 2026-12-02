@@ -428,6 +428,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             fillRows();
         } else if (key.startsWith("cat_") || key.startsWith("hide_") || key.equals("pins")) {
             loadApps();
+        } else if (key.startsWith("cwshow_") || "cw_style".equals(key) || "cw_rings".equals(key) || "cw_size".equals(key)) {
+            cwSig = ""; fillContinue();
         }
     }
 
@@ -794,7 +796,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (ch.contains("theme")) applyThemeInstant();
         if (ch.contains("theme_mode") || ch.contains("art_colours")) applyThemeMode();
-        if (ch.contains("cw_style") || ch.contains("cw_rings")) { cwSig = ""; fillContinue(); }
+        boolean cwAppChanged = false;
+        for (String k : ch) if (k != null && k.startsWith("cwshow_")) { cwAppChanged = true; break; }
+        if (ch.contains("cw_style") || ch.contains("cw_rings") || ch.contains("cw_size") || cwAppChanged) { cwSig = ""; fillContinue(); }
         if (ch.contains("svc_order") || ch.contains("svc_hidden") || ch.contains("live_pos") || ch.contains("live_hidden")) refreshServices(null);
         if (ch.contains("pins")) loadApps();
     }
@@ -1473,7 +1477,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menuFirst = null;
         menuRefreshers.clear();
         changelogClosers.clear();
-        String[] titles = {"look", t(R.string.page_look), "system", t(R.string.page_system), "screensaver", t(R.string.page_screensaver), "sound", t(R.string.page_sound), "weather", t(R.string.page_weather), "updates", t(R.string.page_updates)};
+        String[] titles = {"look", t(R.string.page_look), "system", t(R.string.page_system), "screensaver", t(R.string.page_screensaver), "sound", t(R.string.page_sound), "weather", t(R.string.page_weather), "updates", t(R.string.page_updates), "cwapps", t(R.string.page_cwapps)};
         String title = "Sereno";
         for (int i = 0; i < titles.length; i += 2) if (titles[i].equals(page)) title = titles[i + 1];
         menuPanel.addView(V.text(this, title, 24, 800, V.TEXT));
@@ -1501,6 +1505,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuFocusDot = false;
             menuPanel.addView(focusStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(cwStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(cwSizeToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(surfaceToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(appStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("screensaver".equals(page)) {
@@ -1547,6 +1552,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }, i -> prefs.edit().putInt("edge", edges[i]).apply(), true);
             menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.EYE, t(R.string.hide_svc_row), "svc_off", false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(hubRow(Icon.PLAY, t(R.string.page_cwapps), t(R.string.cwapps_sub), () -> openMenuPage("cwapps")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() ? "Sereno" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
@@ -1595,6 +1601,25 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 closeMenu();
                 U.MAIN.postDelayed(this::editWeatherCity, 250);
             }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+        } else if ("cwapps".equals(page)) {
+            java.util.LinkedHashMap<String, String> apps = new java.util.LinkedHashMap<>();
+            if (nuvio != null) for (Nuvio.Item it : nuvio.continueWatching) {
+                if (it.pkg == null || apps.containsKey(it.pkg)) continue;
+                String lbl = appLabel(it.pkg);
+                apps.put(it.pkg, lbl != null ? lbl : it.pkg);
+            }
+            if (apps.isEmpty()) {
+                menuFirst = menuButton(Icon.INFO, t(R.string.page_cwapps), t(R.string.cwapps_empty), () -> {});
+                menuPanel.addView(menuFirst, lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            } else {
+                menuPanel.addView(menuLabel(t(R.string.cwapps_hint)));
+                boolean firstApp = true;
+                for (java.util.Map.Entry<String, String> e : apps.entrySet()) {
+                    View row = toggleButton(Icon.PLAY, e.getValue(), "cwshow_" + e.getKey(), true);
+                    if (firstApp) { menuFirst = row; firstApp = false; }
+                    menuPanel.addView(row, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+                }
+            }
         }
         menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back), null, () -> openMenuPage(null)), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
     }
@@ -1803,6 +1828,27 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }, false);
     }
 
+    /** Continue watching card size: 0 Small (the original), 1 Regular (the default), 2 Large. */
+    private int cwSize() {
+        return Math.max(0, Math.min(2, prefs.getInt("cw_size", 1)));
+    }
+
+    /** True when this app's titles are allowed in Continue watching (System, Continue watching apps). */
+    private boolean cwAppShown(String pkg) {
+        return pkg == null || prefs.getBoolean("cwshow_" + pkg, true);
+    }
+
+    private String[] sizeNames() { return new String[] {t(R.string.size_small), t(R.string.size_regular), t(R.string.size_large)}; }
+
+    /** Small / Regular / Large for the Continue watching cards. Left/Right change it. */
+    private View cwSizeToggle() {
+        return cycleRow(Icon.SLIDERS, t(R.string.cw_size), sizeNames(), this::cwSize, i -> {
+            prefs.edit().putInt("cw_size", i).apply();
+            cwSig = "";
+            fillContinue();
+        }, false);
+    }
+
     /** Pill and button surface: frosted glass, smoke or slate (the last two have no borders). Left/Right change it. */
     private View surfaceToggle() {
         return cycleRow(Icon.BEACON, t(R.string.surface), new String[] {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_slate)},
@@ -1855,7 +1901,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Picture-first Continue watching tile: title and time left on the art, progress along the bottom. */
     private View cwCard(final Nuvio.Item it, final int idx, final boolean big) {
-        final int w = V.dp(big ? 340 : 124), h = V.dp(big ? 92 : 66);
+        final int sz = cwSize(); // 0 Small, 1 Regular, 2 Large
+        final int cardW = sz == 0 ? 124 : sz == 1 ? 160 : 220;
+        final int cardH = sz == 0 ? 66 : sz == 1 ? 86 : 104;
+        final int w = V.dp(big ? 340 : cardW), h = V.dp(big ? 92 : cardH);
         final FrameLayout t = new FrameLayout(this);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
@@ -1864,7 +1913,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setLayoutParams(new LinearLayout.LayoutParams(w, h));
         ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
         t.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        Img.load(this, Img.sized(it.cardArt(), "w500"), V.dp(big ? 340 : 124), b -> { if (b != null) iv.setImageBitmap(b); });
+        Img.load(this, Img.sized(it.cardArt(), "w500"), V.dp(big ? 340 : cardW), b -> { if (b != null) iv.setImageBitmap(b); });
         View shade = big
                 ? Ui.gradient(this, GradientDrawable.Orientation.LEFT_RIGHT, 0xEB0A0808, 0x330A0808)
                 : Ui.gradient(this, GradientDrawable.Orientation.TOP_BOTTOM, 0x00000000, 0xD0000000);
@@ -1878,10 +1927,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             TextView lab = V.text(this, t(R.string.resume), 8, 800, V.accent());
             tx.addView(lab, lp(U.WRAP, U.WRAP, 0, 0, 0, 3));
         }
-        TextView title = V.text(this, it.title, big ? 15 : 9.5f, 700, 0xFFFFFFFF);
+        TextView title = V.text(this, it.title, big ? 15 : (sz == 0 ? 9.5f : sz == 1 ? 12 : 14), 700, 0xFFFFFFFF);
         V.ellipsize(title);
         tx.addView(title, new LinearLayout.LayoutParams(big ? V.dp(230) : U.MATCH, U.WRAP));
-        TextView st = V.text(this, sub == null ? t(R.string.movie) : sub, big ? 10 : 8, 500, 0xDDFFFFFF);
+        TextView st = V.text(this, sub == null ? t(R.string.movie) : sub, big ? 10 : (sz == 0 ? 8 : sz == 1 ? 10 : 11), 500, 0xDDFFFFFF);
         V.ellipsize(st);
         tx.addView(st, lp(big ? V.dp(230) : U.MATCH, U.WRAP, 0, 2, 0, 0));
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(U.MATCH, U.MATCH);
@@ -2868,7 +2917,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void fillContinue() {
         cwRow.removeAllViews();
         cwItems.clear();
-        if (nuvio != null) for (Nuvio.Item it : nuvio.continueWatching) { if (cwItems.size() < 12) cwItems.add(it); }
+        if (nuvio != null) for (Nuvio.Item it : nuvio.continueWatching) { if (cwAppShown(it.pkg) && cwItems.size() < 12) cwItems.add(it); }
         cwBlock.setVisibility(cwItems.isEmpty() ? View.GONE : View.VISIBLE);
         int queued = 0;
         for (int i = 0; i < cwItems.size(); i++) {
@@ -2883,7 +2932,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 continue;
             }
             final boolean rings = style == 1;
-            LinearLayout p = rings ? V.pill(this, 62, 3, 20) : V.pill(this, 54, 6, 17);
+            final int sz = cwSize(); // 0 Small, 1 Regular, 2 Large
+            final int ringPillH = sz == 0 ? 62 : sz == 1 ? 82 : 94;
+            final int ringPillR = sz == 0 ? 20 : sz == 1 ? 26 : 30;
+            final int ringBox   = sz == 0 ? 49 : sz == 1 ? 65 : 75;
+            final int ringOuter = sz == 0 ? 58 : sz == 1 ? 78 : 90;
+            final int pillH     = sz == 0 ? 54 : sz == 1 ? 72 : 82;
+            final int pillR     = sz == 0 ? 17 : sz == 1 ? 22 : 26;
+            final int thumbW    = sz == 0 ? 74 : sz == 1 ? 98 : 114;
+            final int thumbH    = sz == 0 ? 42 : sz == 1 ? 56 : 64;
+            final int titlePx   = sz == 0 ? 12 : sz == 1 ? 15 : 17;
+            final float subPx   = sz == 0 ? 9.5f : sz == 1 ? 12f : 13f;
+            LinearLayout p = rings ? V.pill(this, ringPillH, 3, ringPillR) : V.pill(this, pillH, 6, pillR);
             if (rings) {
                 FrameLayout box = new FrameLayout(this);
                 final ProgressRing ring = new ProgressRing(this, it.progress());
@@ -2894,8 +2954,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
                 thumb.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
                 Img.load(this, Img.sized(it.cardArt(), "w500"), V.dp(80), b2 -> { if (b2 != null) iv.setImageBitmap(b2); });
-                box.addView(thumb, U.flp(V.dp(49), V.dp(49), Gravity.CENTER));
-                p.addView(box, new LinearLayout.LayoutParams(V.dp(58), V.dp(58)));
+                box.addView(thumb, U.flp(V.dp(ringBox), V.dp(ringBox), Gravity.CENTER));
+                p.addView(box, new LinearLayout.LayoutParams(V.dp(ringOuter), V.dp(ringOuter)));
             } else {
             FrameLayout thumb = new FrameLayout(this);
             thumb.setBackground(V.shape(0x1AFFFFFF, 21, 0));
@@ -2917,14 +2977,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 blp.setMargins(V.dp(13), 0, V.dp(13), V.dp(5));
                 thumb.addView(bar, blp);
             }
-            p.addView(thumb, new LinearLayout.LayoutParams(V.dp(74), V.dp(42)));
+            p.addView(thumb, new LinearLayout.LayoutParams(V.dp(thumbW), V.dp(thumbH)));
             }
             LinearLayout tx = U.col(this);
-            TextView t = V.text(this, it.title, 12, 700, V.TEXT);
+            TextView t = V.text(this, it.title, titlePx, 700, V.TEXT);
             V.ellipsize(t);
             String sub = !TextUtils.isEmpty(it.episode) ? it.episode : remainingLine(it);
             if (rings && !TextUtils.isEmpty(it.episode) && it.durationMs > 0) sub = it.episode + "  ·  " + remainingLine(it);
-            TextView s = V.dim(V.text(this, sub == null ? t(R.string.movie) : sub, 9.5f, 500, V.TEXT), 0.72f);
+            TextView s = V.dim(V.text(this, sub == null ? t(R.string.movie) : sub, subPx, 500, V.TEXT), 0.72f);
             V.ellipsize(s);
             // Fixed width from the longer line (wrap_content cut titles short on this TV).
             int tw = (int) Math.ceil(Math.max(t.getPaint().measureText(t.getText().toString()),
@@ -2933,7 +2993,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             tx.addView(t, new LinearLayout.LayoutParams(tw, U.WRAP));
             tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));
             p.addView(tx, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
-            final float r = rings ? 31 : 27;
+            final float r = (rings ? ringPillR : pillR) + 5;
             p.setOnFocusChangeListener((v, has) -> {
                 V.stylePill(p, has, r, null);
                 if (has) {

@@ -207,7 +207,13 @@
     <string name="show_hidden">Show hidden apps again</string>
     <string name="size_large">Large</string>
     <string name="size_medium">Medium</string>
+    <string name="size_regular">Regular</string>
     <string name="size_small">Small</string>
+    <string name="cw_size">Card size</string>
+    <string name="page_cwapps">Continue watching apps</string>
+    <string name="cwapps_sub">Choose which apps appear</string>
+    <string name="cwapps_hint">Show these apps in Continue watching</string>
+    <string name="cwapps_empty">Nothing is in Continue watching yet. Apps show up here once you have started watching in them.</string>
     <string name="src_online">Health-checked list</string>
     <string name="src_validated">Validated list</string>
     <string name="src_working">✓ Working</string>
