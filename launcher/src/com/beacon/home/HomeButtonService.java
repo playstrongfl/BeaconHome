@@ -33,6 +33,8 @@ public class HomeButtonService extends AccessibilityService {
         if (p == null || c == null) return;
         String pkg = p.toString(), cls = c.toString();
         android.util.Log.i("BeaconHomeKey", "window " + pkg + " / " + cls);
+        // While an app is installing, the install-confirm screen is up; don't snap Home over it.
+        if (Updater.installPending(this)) return;
         // Only the stock home *screen* itself, not its other screens.
         if ((pkg.equals("com.google.android.tvlauncher") && cls.endsWith("MainActivity"))
                 || (pkg.equals("com.google.android.apps.tv.launcherx") && cls.endsWith("HomeActivity"))) {

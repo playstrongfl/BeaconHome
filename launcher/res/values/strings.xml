@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- beacon's on-screen text. English is the default; values-es and values-ru hold the same keys. -->
 <resources>
-    <string name="a11y_desc">Lets the remote\'s Home button open beacon. It only sees the Home key and which app is in front; it never reads the screen.</string>
-    <string name="a11y_label">beacon Home button</string>
+    <string name="a11y_desc">Lets the remote\'s Home button open Sereno. It only sees the Home key and which app is in front; it never reads the screen.</string>
+    <string name="a11y_label">Sereno Home button</string>
     <string name="about">About</string>
     <string name="ad_free">ad-free home screen</string>
     <string name="adb_allow">Allow the network debugging prompt on screen, then try again</string>
@@ -45,7 +45,7 @@
     <string name="done">Done</string>
     <string name="download_failed">Download failed · select to retry</string>
     <string name="downloading">Downloading… %1$d%%</string>
-    <string name="dream_hint">Open Settings › Device Preferences › Screen saver and pick beacon</string>
+    <string name="dream_hint">Open Settings › Device Preferences › Screen saver and pick Sereno</string>
     <string name="dur_hm">%1$dh %2$dm</string>
     <string name="dur_m">%1$dm</string>
     <string name="edge_margin">Screen edge margin</string>
@@ -92,8 +92,8 @@
     <string name="hub_sound_sub">%1$s · volume</string>
     <string name="hub_ss_sub">%1$s · preview, artwork speed</string>
     <string name="hub_system_sub">Language, margins, memory, home screen, Nuvio, hidden apps</string>
-    <string name="hub_updates_pending">Update available · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Updates, Nuvio Beacon, Live TV, changelog</string>
+    <string name="hub_updates_pending">Update available · Live TV</string>
+    <string name="hub_updates_sub">Updates, Live TV, changelog</string>
     <string name="installer_failed">Couldn\'t start the installer · select to retry</string>
     <string name="lang_device">Device language</string>
     <string name="language">Language</string>
@@ -119,7 +119,7 @@
     <string name="mem_foot">OK closes background apps you aren\'t using · grey = Android itself</string>
     <string name="mem_free_of">%1$s free of %2$s</string>
     <string name="mem_off">Network debugging is off on the projector, so per-app memory can\'t be read. Turn it on in Developer options to see it here.</string>
-    <string name="mem_waiting">On screen now: “Allow network debugging?” — tick Always allow and choose Allow. beacon only uses it to read memory and close background apps.</string>
+    <string name="mem_waiting">On screen now: “Allow network debugging?” — tick Always allow and choose Allow. Sereno only uses it to read memory and close background apps.</string>
     <string name="memory">Memory</string>
     <string name="menu_category">☰  Category</string>
     <string name="menu_customise">Customise Home</string>
@@ -132,7 +132,7 @@
     <string name="nav_sounds_on">Navigation sounds on</string>
     <string name="nb_download">Download Nuvio Beacon</string>
     <string name="nb_installed">Nuvio Beacon installed · beacon now uses it for Continue watching and profiles</string>
-    <string name="nb_sub">Built for beacon</string>
+    <string name="nb_sub">Built for Sereno</string>
     <string name="nb_updated">Nuvio Beacon updated</string>
     <string name="new_build">New build available (%1$s) · select to install</string>
     <string name="next_prog">Next  %1$s  %2$s</string>
@@ -244,9 +244,9 @@
     <string name="then_prog">Then  %1$s  %2$s</string>
     <string name="this_home">" (this home screen)"</string>
     <string name="time_left">%1$s left</string>
-    <string name="to_beacon_msg">Switches Google\'s home off (it stays installed) and makes the Home button open beacon.</string>
-    <string name="to_beacon_title">Make beacon your home screen?</string>
-    <string name="to_google_msg">Turns Google\'s home back on and makes it the home screen. Its recommendations stay off. beacon stays installed: open it from your apps any time to switch back.</string>
+    <string name="to_beacon_msg">Switches Google\'s home off (it stays installed) and makes the Home button open Sereno.</string>
+    <string name="to_beacon_title">Make Sereno your home screen?</string>
+    <string name="to_google_msg">Turns Google\'s home back on and makes it the home screen. Its recommendations stay off. Sereno stays installed: open it from your apps any time to switch back.</string>
     <string name="to_google_title">Go back to the Google TV home screen?</string>
     <string name="today">Today</string>
     <string name="tonight">·  Tonight · about %1$s to catch up</string>
@@ -256,7 +256,7 @@
     <string name="unpin_home">Unpin from Home</string>
     <string name="up_to_date_build">Up to date (build %1$s) · select to check again</string>
     <string name="update_available">Update available</string>
-    <string name="update_beacon">Update beacon</string>
+    <string name="update_beacon">Update Sereno</string>
     <string name="update_not_installed">Update not installed</string>
     <string name="update_tap">Tap to check for a new build</string>
     <string name="using_app">Using %1$s for Continue watching and playback</string>

@@ -98,7 +98,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private float dockArrowY;
     private android.animation.ObjectAnimator dockArrowNod;
     private boolean dockArrowHooked;
-    private LinearLayout volumeRow;
     private TextView cwCount, cwTonight;
     private int defaultFocusId = View.NO_ID;
     private boolean firstFocusDone;
@@ -1276,37 +1275,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (updateSub != null) updateSub.setText(t);
     }
 
-    // ------------------------------------------------------------------ Nuvio Beacon download (Updates page)
-
-    private TextView nbSub;
-    private String nbState;
-
-    private boolean nbBusy;
-
-    private void setNbState(String t) {
-        nbState = t;
-        if (nbSub != null) nbSub.setText(t);
-    }
-
-    /** Downloads and installs Nuvio Beacon when it isn't installed yet; does nothing once it is (it updates itself). */
-    private void downloadNuvioBeacon() {
-        if (nbBusy || NuvioBeaconInstaller.installed(this) != null) return;
-        nbBusy = true;
-        setNbState(t(R.string.checking_github));
-        NuvioBeaconInstaller.latest(this, (r, ok) -> {
-            if (!ok || r == null) {
-                nbBusy = false;
-                setNbState(t(!ok ? R.string.github_retry : R.string.no_build));
-                return;
-            }
-            setNbState(t(R.string.downloading, 0));
-            NuvioBeaconInstaller.downloadAndInstall(this, r, pct -> setNbState(t(R.string.downloading, pct)), msg -> {
-                nbBusy = false;
-                setNbState(msg);
-            });
-        });
-    }
-
     private TextView ltSub, ltTitle, ltMark;
     private String ltState;
     private boolean ltBusy, ltChecking;
@@ -1477,7 +1445,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menuFirst = null;
         menuRefreshers.clear();
         changelogClosers.clear();
-        String[] titles = {"look", t(R.string.page_look), "system", t(R.string.page_system), "screensaver", t(R.string.page_screensaver), "sound", t(R.string.page_sound), "weather", t(R.string.page_weather), "updates", t(R.string.page_updates), "cwapps", t(R.string.page_cwapps)};
+        String[] titles = {"look", t(R.string.page_look), "system", t(R.string.page_system), "screensaver", t(R.string.page_screensaver), "weather", t(R.string.page_weather), "updates", t(R.string.page_updates), "cwapps", t(R.string.page_cwapps)};
         String title = "Sereno";
         for (int i = 0; i < titles.length; i += 2) if (titles[i].equals(page)) title = titles[i + 1];
         menuPanel.addView(V.text(this, title, 24, 800, V.TEXT));
@@ -1489,12 +1457,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuFirst = hubRow(Icon.SLIDERS, t(R.string.page_look), t(R.string.hub_look_sub), () -> openMenuPage("look"));
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.MOON, t(R.string.page_screensaver), t(R.string.hub_ss_sub, mins == 0 ? t(R.string.off) : t(R.string.after_min, mins)), () -> openMenuPage("screensaver")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.SPEAKER, t(R.string.page_sound), t(R.string.hub_sound_sub, t(Sfx.isEnabled() ? R.string.nav_sounds_on : R.string.nav_sounds_off)), () -> openMenuPage("sound")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.SUN, t(R.string.page_weather), t(prefs.getBoolean("weather", true) ? R.string.wx_shown : R.string.wx_hidden) + " \u00b7 " + (TextUtils.isEmpty(city) ? t(R.string.wx_auto_loc) : city), () -> openMenuPage("weather")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.GEAR, t(R.string.page_system), t(R.string.hub_system_sub), () -> openMenuPage("system")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.CHECK, t(R.string.page_updates), t(Updater.pending(this) ? R.string.hub_updates_pending : R.string.hub_updates_sub), () -> openMenuPage("updates")), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
             menuPanel.addView(V.dim(V.text(this, "sereno " + versionName() + "  \u00b7  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
-            menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back_to_close), null, this::closeMenu), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
             return;
         }
 
@@ -1534,12 +1500,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
 
             menuPanel.addView(menuButton(Icon.MOON, t(R.string.ss_system), t(R.string.ss_system_sub), this::openDreamSettings), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-        } else if ("sound".equals(page)) {
-            menuFirst = soundToggle();
-            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            volumeRow = buildVolumeRow();
-            volumeRow.setAlpha(Sfx.isEnabled() ? 1f : 0.45f);
-            menuPanel.addView(volumeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("system".equals(page)) {
             menuFirst = languageRow();
             menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
@@ -1568,16 +1528,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout ur = menuButton(Icon.CHECK, t(R.string.update_beacon), updateState != null ? updateState : t(R.string.update_tap), this::checkOrInstallUpdate);
             updateSub = (TextView) ((LinearLayout) ur.getChildAt(1)).getChildAt(1);
             menuPanel.addView(ur, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            if (!nbBusy) nbState = t(R.string.nb_sub);
-            LinearLayout nb = menuButton(Icon.DOWNLOAD, t(R.string.nb_download), nbState, this::downloadNuvioBeacon);
-            nbSub = (TextView) ((LinearLayout) nb.getChildAt(1)).getChildAt(1);
-            View nbSp = new View(this);
-            nb.addView(nbSp, new LinearLayout.LayoutParams(0, 1, 1f));
-            final TextView nbMark = V.text(this, NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
-            nb.addView(nbMark);
-            V.tint(nb, V.TEXT);
-            menuRefreshers.add(() -> nbMark.setText(NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : ""));
-            menuPanel.addView(nb, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             LinearLayout lt = menuButton(Icon.DOWNLOAD, t(R.string.lt_download), ltBusy ? ltState : t(R.string.lt_sub), this::downloadLiveTv);
             ltTitle = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(0);
             ltSub = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(1);
@@ -1735,62 +1685,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         row.setOnFocusChangeListener((v, has) -> V.stylePill(row, has, 14,
                 () -> tile.setBackground(V.shape(has && !V.glowFocus ? 0x22000000 : 0x22FFFFFF, 9, 0)), V.MENU_ROW));
         row.setOnClickListener(v -> r.run());
-        return row;
-    }
-
-    /** Navigation sounds on/off. Plays its own up/down chime, so the automatic select pop is skipped. */
-    private View soundToggle() {
-        final LinearLayout row = menuButton(Icon.SPEAKER, t(R.string.nav_sounds), null, () -> {});
-        row.setTag(Sfx.QUIET);
-        final TextView state = V.text(this, "", 10, 800, V.TEXT);
-        final Runnable paint = () -> state.setText(t(Sfx.isEnabled() ? R.string.on_caps : R.string.off_caps));
-        paint.run();
-        View sp = new View(this);
-        row.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
-        row.addView(state);
-        V.tint(row, V.TEXT);
-        row.setOnClickListener(v -> {
-            boolean on = !Sfx.isEnabled();
-            if (on) { Sfx.setEnabled(this, true); Sfx.on(); }
-            else { Sfx.off(); Sfx.setEnabled(this, false); }
-            paint.run();
-            if (volumeRow != null) volumeRow.setAlpha(on ? 1f : 0.45f);
-        });
-        return row;
-    }
-
-    /** Volume as 8 rising bars: Left/Right change it by one step and play a tick at the new level. */
-    private LinearLayout buildVolumeRow() {
-        final LinearLayout row = menuButton(Icon.SPEAKER, t(R.string.volume), null, () -> Sfx.preview());
-        row.setTag(Sfx.QUIET);
-        View sp = new View(this);
-        row.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
-        final LinearLayout bars = U.row(this);
-        bars.setGravity(Gravity.CENTER_VERTICAL);
-        final View[] seg = new View[Sfx.LEVELS];
-        for (int i = 0; i < Sfx.LEVELS; i++) {
-            View b = new View(this);
-            seg[i] = b;
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(V.dp(5), V.dp(6 + i * 2));
-            bp.leftMargin = i == 0 ? 0 : V.dp(3);
-            bars.addView(b, bp);
-        }
-        row.addView(bars);
-        final Runnable paint = () -> {
-            int base = row.hasFocus() ? (V.glowFocus ? V.accent() : V.INK) : V.TEXT;
-            for (int i = 0; i < seg.length; i++) seg[i].setBackground(V.shape(i < Sfx.level() ? base : U.alpha(base, 0.25f), 2, 0));
-        };
-        paint.run();
-        final View.OnFocusChangeListener baseFocus = row.getOnFocusChangeListener();
-        row.setOnFocusChangeListener((v, has) -> { if (baseFocus != null) baseFocus.onFocusChange(v, has); paint.run(); });
-        row.setOnKeyListener((v, code, ev) -> {
-            if (ev.getAction() != KeyEvent.ACTION_DOWN) return false;
-            int d = code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : 0;
-            if (d == 0) return false;
-            int n = Math.max(1, Math.min(Sfx.LEVELS, Sfx.level() + d));
-            if (n != Sfx.level()) { Sfx.setLevel(this, n); paint.run(); Sfx.preview(); }
-            return true;
-        });
         return row;
     }
 

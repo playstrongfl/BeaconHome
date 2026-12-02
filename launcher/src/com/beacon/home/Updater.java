@@ -215,17 +215,37 @@ final class Updater {
             if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                 Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
                 if (confirm != null) {
+                    markInstallPending(c); // keep Sereno from snapping over the install dialog
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     try { c.startActivity(confirm); } catch (Throwable ignored) {}
                 }
             } else if (st != PackageInstaller.STATUS_SUCCESS) {
+                clearInstallPending(c);
                 String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
                 Toast.makeText(c, L.s(c, R.string.update_not_installed) + (TextUtils.isEmpty(msg) ? "" : ": " + msg), Toast.LENGTH_LONG).show();
             }
         }
     }
 
-    /** True for 15 minutes after an update was started: beacon should come back to the front. */
+    /**
+     * While the system's install-confirm screen is up, Sereno (the home app) must NOT snap itself back to the
+     * front, or it covers the dialog before you can tap Install. Set when the confirm is launched; cleared when
+     * the installer answers. HomeButtonService checks this and leaves the installer alone for a short window.
+     */
+    static void markInstallPending(Context c) {
+        c.getSharedPreferences("beacon_restart", 0).edit().putLong("installing", System.currentTimeMillis()).apply();
+    }
+
+    static void clearInstallPending(Context c) {
+        c.getSharedPreferences("beacon_restart", 0).edit().remove("installing").apply();
+    }
+
+    static boolean installPending(Context c) {
+        long t = c.getSharedPreferences("beacon_restart", 0).getLong("installing", 0);
+        return t > 0 && System.currentTimeMillis() - t < 90 * 1000L;
+    }
+
+    /** True for 15 minutes after an update was started: Sereno should come back to the front. */
     static boolean reopenWanted(Context c) {
         long t = c.getSharedPreferences("beacon_restart", 0).getLong("t", 0);
         return t > 0 && System.currentTimeMillis() - t < 15 * 60 * 1000L;
