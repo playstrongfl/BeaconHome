@@ -3265,25 +3265,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setFocusableInTouchMode(true);
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
         V.round(t, 12);
-        // The Live TV app's banner: the red live dot in pulse rings on navy, "live tv" beside it.
-        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF182C3C, 0xFF0A1118}));
-        Bitmap art = null;
-        try (java.io.InputStream in = getAssets().open("live-tv-tile.png")) {
-            art = android.graphics.BitmapFactory.decodeStream(in); // small, bundled: decoded here so the tile never flashes empty
-        } catch (Exception ignored) {}
-        if (art != null) {
-            ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
-            iv.setImageBitmap(art);
-            t.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-        } else {
-            TextView name = V.text(this, t(R.string.live_tv), 13, 800, V.TEXT);
-            name.setSingleLine(true);
-            t.addView(name, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        }
-        final ImageView gif = V.image(this, ImageView.ScaleType.CENTER_CROP);
-        gif.setTag("gif");
-        gif.setAlpha(0f);
-        t.addView(gif, new FrameLayout.LayoutParams(-1, -1));
+        // The Live TV app's banner: a static red card (red live dot over "TV Guide"), like Horizon's.
+        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF7A1420, 0xFF1A0A0E}));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        col.setPadding(V.dp(14), 0, V.dp(10), 0);
+        TextView dot = V.caps(this, t(R.string.live_tv_dot), 8.5f, 0xFFFF6B6B);
+        dot.setSingleLine(true);
+        col.addView(dot, new LinearLayout.LayoutParams(-2, -2));
+        TextView name = V.text(this, t(R.string.tv_guide), 13, 800, V.TEXT);
+        name.setSingleLine(true);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-2, -2);
+        np.topMargin = V.dp(2);
+        col.addView(name, np);
+        t.addView(col, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
         final View ring = new View(this);   // on top, so the outline is never hidden by the animation
         ring.setBackground(new V.Glow(11, 0f, 1));
         ring.setAlpha(0f);
@@ -3295,11 +3291,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
                 V.tileGlow(t, has, 12, 1.08f);
             if (has) {
-                playGif(t, gif, "asset:live-tv-hover-v3.webp", tw, th); // the live dot grows, rings fire out, "live tv" statics away, the dot shrinks away
+                stopGif();
                 setHero("svc:live", t(R.string.live_tv), t(R.string.tv_guide), LIVE_LOGO,
                         t(R.string.live_hero_sub), 0, null, LIVE_BACKDROP);
-            } else if (gifHost == t) {
-                stopGif();
             }
         });
         t.setOnClickListener(v -> startActivity(new Intent(this, GuideActivity.class)));

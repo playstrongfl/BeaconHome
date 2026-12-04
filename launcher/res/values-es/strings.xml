@@ -207,7 +207,13 @@
     <string name="show_hidden">Volver a mostrar apps ocultas</string>
     <string name="size_large">Grande</string>
     <string name="size_medium">Mediano</string>
+    <string name="size_regular">Normal</string>
     <string name="size_small">Pequeño</string>
+    <string name="cw_size">Tamaño de las tarjetas</string>
+    <string name="page_cwapps">Apps de Seguir viendo</string>
+    <string name="cwapps_sub">Elige qué apps aparecen</string>
+    <string name="cwapps_hint">Mostrar estas apps en Seguir viendo</string>
+    <string name="cwapps_empty">Aún no hay nada en Seguir viendo. Las apps aparecen aquí cuando empiezas a ver algo en ellas.</string>
     <string name="src_online">Lista comprobada</string>
     <string name="src_validated">Lista validada</string>
     <string name="src_working">✓ Funcionan</string>

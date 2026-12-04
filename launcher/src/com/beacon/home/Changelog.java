@@ -26,6 +26,9 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Live TV banner", "Dec 3", "The Live TV tile is a simple red card again", null,
+                    Icon.HDMI, "The Live TV tile goes back to a plain red card with the live dot over \"TV Guide\", with no looping animation",
+                    Icon.GLOBE, "The last few settings labels now show in Spanish too, so Lume is fully translated"),
             new Entry("Now called Lume", "Dec 2", "A new name", null,
                     Icon.BEACON, "The app, menu, screensaver and Home-button service are all renamed from Sereno to Lume"),
             new Entry("Cleaner and quieter", "Dec 1", "Navigation sounds removed and the menu trimmed", null,
