@@ -82,8 +82,11 @@
     <string name="greet_morning">Good morning</string>
     <string name="greet_night">Good night</string>
     <string name="has_pin">%1$s has a PIN — choose it in Nuvio</string>
-    <string name="hdmi_none">This box has no HDMI inputs of its own. Use the Input button on your TV\'s remote.</string>
+    <string name="hdmi_none">This box has no HDMI inputs, and no Roku TV was found on this network. Use the Input button on your TV\'s remote.</string>
     <string name="hdmi_failed">Couldn\'t open the HDMI input</string>
+    <string name="input_blocked">Your Roku TV blocked this. On the TV, open Settings > System > Advanced system settings > Control by mobile apps > Network access and pick Enabled.</string>
+    <string name="input_looking">Looking for your TV…</string>
+    <string name="input_which_tv">Which TV?</string>
     <string name="hide">Hide</string>
     <string name="hide_home">Hide from Home</string>
     <string name="hide_svc_row">Hide streaming services row</string>

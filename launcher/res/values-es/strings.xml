@@ -82,8 +82,11 @@
     <string name="greet_morning">Buenos días</string>
     <string name="greet_night">Buenas noches</string>
     <string name="has_pin">%1$s tiene PIN: elígelo en Nuvio</string>
-    <string name="hdmi_none">Este aparato no tiene entradas HDMI. Usa el botón de entrada del control de tu TV.</string>
+    <string name="hdmi_none">Este aparato no tiene entradas HDMI y no se encontró un Roku TV en esta red. Usa el botón de entrada del control de tu TV.</string>
     <string name="hdmi_failed">No se pudo abrir la entrada HDMI</string>
+    <string name="input_blocked">Tu Roku TV bloqueó el cambio. En la TV, abre Configuración > Sistema > Configuración avanzada del sistema > Control por aplicaciones móviles > Acceso a la red y elige Habilitado.</string>
+    <string name="input_looking">Buscando tu TV…</string>
+    <string name="input_which_tv">¿Cuál TV?</string>
     <string name="hide">Ocultar</string>
     <string name="hide_home">Ocultar de Inicio</string>
     <string name="hide_svc_row">Ocultar fila de servicios de streaming</string>

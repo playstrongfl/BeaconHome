@@ -26,6 +26,10 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Switch inputs on a Roku TV", "Dec 26", "The HDMI button now works on streaming boxes", null,
+                    Icon.HDMI, "On a box plugged into a Roku TV, the HDMI button lists the TV's inputs and switches to the one you pick",
+                    Icon.WIFI, "It works over your home network, so the box and the TV need to be on the same one",
+                    Icon.CHECK, "A check marks the input showing now"),
             new Entry("One settings gear", "Dec 26", "Settings on the right and a bigger clock", null,
                     Icon.GEAR, "The gear at the top right opens Lume's settings, on the right side of the screen",
                     Icon.OPEN, "Open System Settings is the first row, so one gear reaches both",

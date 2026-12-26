@@ -3976,8 +3976,42 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
             }
         } catch (Throwable ignored) {}
-        // A streaming box or stick has no inputs of its own: only the TV it's plugged into can switch
-        Toast.makeText(this, t(any ? R.string.hdmi_failed : R.string.hdmi_none), Toast.LENGTH_LONG).show();
+        if (any) { Toast.makeText(this, t(R.string.hdmi_failed), Toast.LENGTH_LONG).show(); return; }
+        // A streaming box or stick has no inputs of its own: ask a Roku TV on the same network to switch instead
+        if (findingTv) return;
+        findingTv = true;
+        Toast.makeText(this, t(R.string.input_looking), Toast.LENGTH_SHORT).show();
+        U.IO.execute(() -> {
+            List<RokuTv> found = new ArrayList<>();
+            try { found = RokuTv.find(); } catch (Throwable ignored) {}
+            final List<RokuTv> tvs = found;
+            runOnUiThread(() -> {
+                findingTv = false;
+                if (isFinishing() || isDestroyed() || !hasWindowFocus()) return;
+                if (tvs.isEmpty()) Toast.makeText(this, t(R.string.hdmi_none), Toast.LENGTH_LONG).show();
+                else if (tvs.size() == 1) showTvInputs(tvs.get(0));
+                else {
+                    ActionSheet sheet = new ActionSheet(this, t(R.string.input_which_tv));
+                    for (RokuTv tv : tvs) sheet.add(tv.name, Icon.HDMI, () -> showTvInputs(tv));
+                    sheet.show();
+                }
+            });
+        });
+    }
+
+    private boolean findingTv;
+
+    /** The TV's inputs, with a check on the one showing now. */
+    private void showTvInputs(RokuTv tv) {
+        ActionSheet sheet = new ActionSheet(this, tv.name);
+        for (RokuTv.Input in : tv.inputs) {
+            sheet.add(in.name, in.id.equals(tv.current) ? Icon.CHECK : Icon.HDMI, () -> U.IO.execute(() -> {
+                int r = tv.show(in);
+                if (r != RokuTv.OK) runOnUiThread(() -> Toast.makeText(this,
+                        t(r == RokuTv.BLOCKED ? R.string.input_blocked : R.string.hdmi_failed), Toast.LENGTH_LONG).show());
+            }));
+        }
+        sheet.show();
     }
 
     /**
