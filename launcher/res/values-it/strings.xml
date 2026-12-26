@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- beacon's on-screen text. Missing keys fall back to English (res/values). -->
 <resources>
-    <string name="a11y_desc">Permette al tasto Home del telecomando di aprire beacon. Vede solo il tasto Home e quale app è in primo piano; non legge mai lo schermo.</string>
-    <string name="a11y_label">Tasto Home di beacon</string>
+    <string name="a11y_desc">Permette al tasto Home del telecomando di aprire Lume. Vede solo il tasto Home e quale app è in primo piano; non legge mai lo schermo.</string>
+    <string name="a11y_label">Tasto Home di Lume</string>
     <string name="about">Informazioni</string>
     <string name="ad_free">schermata Home senza pubblicità</string>
     <string name="adb_allow">Accetta la richiesta di debug di rete sullo schermo, poi riprova</string>
@@ -45,7 +45,7 @@
     <string name="done">Fatto</string>
     <string name="download_failed">Download non riuscito · seleziona per riprovare</string>
     <string name="downloading">Download… %1$d%%</string>
-    <string name="dream_hint">Apri Impostazioni › Preferenze dispositivo › Salvaschermo e scegli beacon</string>
+    <string name="dream_hint">Apri Impostazioni › Preferenze dispositivo › Salvaschermo e scegli Lume</string>
     <string name="dur_hm">%1$d h %2$d min</string>
     <string name="dur_m">%1$d min</string>
     <string name="edge_margin">Margine dai bordi</string>
@@ -88,8 +88,8 @@
     <string name="hub_sound_sub">%1$s · volume</string>
     <string name="hub_ss_sub">%1$s · anteprima, velocità immagini</string>
     <string name="hub_system_sub">Lingua, margini, memoria, schermata Home, Nuvio, app nascoste</string>
-    <string name="hub_updates_pending">Aggiornamento disponibile · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Aggiornamenti, Nuvio Beacon, Live TV, novità</string>
+    <string name="hub_updates_pending">Aggiornamento disponibile · Live TV</string>
+    <string name="hub_updates_sub">Aggiornamenti, Live TV, novità</string>
     <string name="installer_failed">Impossibile avviare l’installazione · seleziona per riprovare</string>
     <string name="lang_device">Lingua del dispositivo</string>
     <string name="language">Lingua</string>
@@ -113,7 +113,7 @@
     <string name="mem_foot">OK chiude le app in background che non usi · grigio = Android stesso</string>
     <string name="mem_free_of">%1$s liberi su %2$s</string>
     <string name="mem_off">Il debug di rete è disattivato sul proiettore, quindi non si può leggere la memoria di ogni app. Attivalo nelle Opzioni sviluppatore per vederla qui.</string>
-    <string name="mem_waiting">Ora sullo schermo: “Consentire il debug di rete?”. Spunta Consenti sempre e scegli Consenti. beacon lo usa solo per leggere la memoria e chiudere le app in background.</string>
+    <string name="mem_waiting">Ora sullo schermo: “Consentire il debug di rete?”. Spunta Consenti sempre e scegli Consenti. Lume lo usa solo per leggere la memoria e chiudere le app in background.</string>
     <string name="memory">Memoria</string>
     <string name="menu_category">☰  Categoria</string>
     <string name="menu_customise">Personalizza la Home</string>
@@ -124,10 +124,10 @@
     <string name="nav_sounds">Suoni di navigazione</string>
     <string name="nav_sounds_off">Suoni di navigazione disattivati</string>
     <string name="nav_sounds_on">Suoni di navigazione attivi</string>
-    <string name="nb_download">Scarica Nuvio Beacon</string>
-    <string name="nb_installed">Nuvio Beacon installato · ora beacon lo usa per Continua a guardare e i profili</string>
-    <string name="nb_sub">Fatto per beacon</string>
-    <string name="nb_updated">Nuvio Beacon aggiornato</string>
+    <string name="nb_download">Scarica Nuvio</string>
+    <string name="nb_installed">Nuvio installato · ora Lume lo usa per Continua a guardare e i profili</string>
+    <string name="nb_sub">Fatto per Lume</string>
+    <string name="nb_updated">Nuvio aggiornato</string>
     <string name="new_build">Nuova versione disponibile (%1$s) · seleziona per installare</string>
     <string name="next_prog">Dopo  %1$s  %2$s</string>
     <string name="no_build">Ancora nessuna versione per questa TV</string>
@@ -167,9 +167,8 @@
     <string name="pick_another">Scegli un’altra categoria o lingua in alto</string>
     <string name="pin_home">Fissa nella Home</string>
     <string name="pin_limit">Al massimo %1$d app nella Home · togline una per aggiungerne un’altra</string>
-    <string name="profiles_nb">Profili Nuvio Beacon</string>
+    <string name="profiles_nb">Profili Nuvio</string>
     <string name="profiles_nuvio">Profili Nuvio</string>
-    <string name="projector_settings">Impostazioni del proiettore</string>
     <string name="rearrange">Riordina</string>
     <string name="remove_cw">Rimuovi da Continua a guardare</string>
     <string name="removed">Rimosso</string>
@@ -230,9 +229,9 @@
     <string name="then_prog">Poi  %1$s  %2$s</string>
     <string name="this_home">" (questa schermata Home)"</string>
     <string name="time_left">Mancano %1$s</string>
-    <string name="to_beacon_msg">Disattiva la Home di Google (resta installata) e fa aprire beacon dal tasto Home.</string>
-    <string name="to_beacon_title">Usare beacon come schermata Home?</string>
-    <string name="to_google_msg">Riattiva la Home di Google e la imposta come schermata Home. I suoi consigli restano disattivati. beacon resta installato: aprilo dalle tue app quando vuoi tornare.</string>
+    <string name="to_beacon_msg">Disattiva la Home di Google (resta installata) e fa aprire Lume dal tasto Home.</string>
+    <string name="to_beacon_title">Usare Lume come schermata Home?</string>
+    <string name="to_google_msg">Riattiva la Home di Google e la imposta come schermata Home. I suoi consigli restano disattivati. Lume resta installato: aprilo dalle tue app quando vuoi tornare.</string>
     <string name="to_google_title">Tornare alla schermata Home di Google TV?</string>
     <string name="today">Oggi</string>
     <string name="tonight">·  Stasera · circa %1$s per metterti in pari</string>
@@ -242,7 +241,7 @@
     <string name="unpin_home">Togli dalla Home</string>
     <string name="up_to_date_build">Aggiornato (versione %1$s) · seleziona per ricontrollare</string>
     <string name="update_available">Aggiornamento disponibile</string>
-    <string name="update_beacon">Aggiorna beacon</string>
+    <string name="update_beacon">Aggiorna Lume</string>
     <string name="update_not_installed">Aggiornamento non installato</string>
     <string name="update_tap">Tocca per cercare una nuova versione</string>
     <string name="using_app">%1$s viene usata per Continua a guardare e la riproduzione</string>

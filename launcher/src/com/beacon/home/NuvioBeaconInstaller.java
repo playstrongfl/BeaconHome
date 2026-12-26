@@ -38,7 +38,7 @@ final class NuvioBeaconInstaller {
         Target(String repo, String pkg, String name, String cacheFile) { this.repo = repo; this.pkg = pkg; this.name = name; this.cacheFile = cacheFile; }
     }
 
-    static final Target NUVIO = new Target(REPO, U.NUVIO_BEACON, "Nuvio Beacon", "nuvio-beacon.apk");
+    static final Target NUVIO = new Target(REPO, U.NUVIO_BEACON, "Nuvio", "nuvio-beacon.apk");
     /** The stand-alone Live TV app (antgash/LiveTV); each release has a single LiveTV.apk. */
     static final Target LIVE_TV = new Target("antgash/LiveTV", "com.horizon.livetv", "Live TV", "livetv.apk");
 
@@ -224,7 +224,7 @@ final class NuvioBeaconInstaller {
                 String name = i.getStringExtra("app_name"), cache = i.getStringExtra("app_cache");
                 new File(c.getCacheDir(), cache == null ? "nuvio-beacon.apk" : cache).delete();
                 String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-                Toast.makeText(c, L.s(c, R.string.x_not_installed, name == null ? "Nuvio Beacon" : name) + (TextUtils.isEmpty(msg) ? "" : ": " + msg), Toast.LENGTH_LONG).show();
+                Toast.makeText(c, L.s(c, R.string.x_not_installed, name == null ? "Nuvio" : name) + (TextUtils.isEmpty(msg) ? "" : ": " + msg), Toast.LENGTH_LONG).show();
             }
         }
     }

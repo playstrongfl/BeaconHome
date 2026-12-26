@@ -109,15 +109,16 @@ final class Nuvio {
             if (cur != null) cur.close();
         }
 
-        List<Item> nuvioNext = new ArrayList<>(), otherNext = new ArrayList<>();
+        // Continue watching: every app's titles in one list, whatever fillFromOthers says about the picks
         try {
             cur = c.getContentResolver().query(TvContract.WatchNextPrograms.CONTENT_URI, null, null, null, null);
             if (cur != null) {
                 while (cur.moveToNext()) {
                     Item it = read(cur, true);
-                    if (it == null) continue;
+                    if (it == null || isLive(it.pkg, getLong(cur, "type"), getLong(cur, "live"), it.intentUri)) continue;
                     it.engaged = getLong(cur, "last_engagement_time_utc_millis");
-                    if (it.isNuvio()) nuvioNext.add(it); else otherNext.add(it);
+                    if (it.isNuvio()) r.nuvioContinue++;
+                    r.continueWatching.add(it);
                 }
             }
         } catch (SecurityException se) {
@@ -127,24 +128,19 @@ final class Nuvio {
         } finally {
             if (cur != null) cur.close();
         }
-        Collections.sort(nuvioNext, (a, b) -> Long.compare(b.engaged, a.engaged));
-        Collections.sort(otherNext, (a, b) -> Long.compare(b.engaged, a.engaged));
+        // Most recently watched first, so a long Nuvio list never pushes the other apps out of the row.
+        Collections.sort(r.continueWatching, (a, b) -> Long.compare(b.engaged, a.engaged));
 
         dedupe(nuvio);
         r.picks.addAll(nuvio);
         r.nuvioPicks = nuvio.size();
-        r.nuvioContinue = nuvioNext.size();
-        r.continueWatching.addAll(nuvioNext);
-        if (fillFromOthers) {
-            if (r.picks.size() < 6) {
-                dedupe(others);
-                for (Item it : others) {
-                    if (r.picks.size() >= 24) break;
-                    r.picks.add(it);
-                    r.otherPicks++;
-                }
+        if (fillFromOthers && r.picks.size() < 6) {
+            dedupe(others);
+            for (Item it : others) {
+                if (r.picks.size() >= 24) break;
+                r.picks.add(it);
+                r.otherPicks++;
             }
-            r.continueWatching.addAll(otherNext);
         }
         return r;
     }
@@ -181,6 +177,24 @@ final class Nuvio {
         for (Item it : list) if (seen.add(it.key())) out.add(it);
         list.clear();
         list.addAll(out);
+    }
+
+    /** Links to a live channel: Nuvio's add-on type "tv" or "channel", or one of the Live TV guide's own ids. */
+    private static final java.util.regex.Pattern LIVE_TYPE = java.util.regex.Pattern.compile("(?i)(?:content)?type=(?:tv|channel)(?![a-z])"),
+            GUIDE_ID = java.util.regex.Pattern.compile("(?i)\\bnltv(?::|%3a)"),
+            /** Ids of real movies and shows; some sources call a show "tv" as well. */
+            TITLE_ID = java.util.regex.Pattern.compile("(?i)id=(?:tt\\d|(?:tmdb|imdb|tvdb|kitsu|mal|anilist|anidb|trakt|simkl)\\b)");
+
+    /**
+     * Live TV stays out of Continue watching, since there's nothing to pick up again: the Live TV app, anything an app
+     * marks as live or as a channel, and channels opened in Nuvio.
+     */
+    static boolean isLive(String pkg, long type, long live, String link) {
+        if (NuvioBeaconInstaller.LIVE_TV.pkg.equals(pkg) || live == 1 || type == TvContract.WatchNextPrograms.TYPE_CHANNEL) return true;
+        if (link == null) return false;
+        // The type is only read in Nuvio's own links: another app's link may say "tv" and mean a show.
+        boolean nuvio = pkg != null && (pkg.startsWith("com.nuvio.") || pkg.equals(U.nuvio()));
+        return GUIDE_ID.matcher(link).find() || nuvio && LIVE_TYPE.matcher(link).find() && !TITLE_ID.matcher(link).find();
     }
 
     private static Item read(Cursor c, boolean watchNext) {

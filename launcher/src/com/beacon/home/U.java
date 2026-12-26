@@ -55,6 +55,8 @@ final class U {
 
     /** The official Nuvio app: the default for "Nuvio app" in the beacon menu's System page. */
     static final String NUVIO = "com.nuvio.tv";
+    /** Nuvio's newer TV app (1.x), published under another id; it answers the same nuvio:// links. */
+    static final String NUVIO_NEW = "com.nuvio.app";
     /** antgash/NuvioTVbeacon: official Nuvio plus the launcher profile provider, installed next to it. */
     static final String NUVIO_BEACON = "com.nuvio.tv.beacon";
     static final String P_NUVIO_PKG = "nuvio_pkg";
@@ -63,11 +65,15 @@ final class U {
     /** The Nuvio app beacon is set to use (the last value read from settings). */
     static String nuvio() { return nuvioPkg; }
 
-    /** Re-reads the chosen Nuvio app from settings. */
+    /** Re-reads the chosen Nuvio app from settings; while none has been chosen, whichever Nuvio this TV has. */
     static String nuvio(Context c) {
-        String p = prefs(c).getString(P_NUVIO_PKG, NUVIO);
-        nuvioPkg = (p == null || p.isEmpty()) ? NUVIO : p;
+        String p = prefs(c).getString(P_NUVIO_PKG, null);
+        nuvioPkg = (p == null || p.isEmpty()) ? (!installed(c, NUVIO) && installed(c, NUVIO_NEW) ? NUVIO_NEW : NUVIO) : p;
         return nuvioPkg;
+    }
+
+    private static boolean installed(Context c, String pkg) {
+        try { c.getPackageManager().getApplicationInfo(pkg, 0); return true; } catch (Throwable t) { return false; }
     }
 
     static void setNuvio(Context c, String pkg) {

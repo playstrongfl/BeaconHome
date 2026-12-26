@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- beacon's on-screen text. Missing keys fall back to English (res/values). -->
 <resources>
-    <string name="a11y_desc">Membuat tombol Beranda di remote membuka beacon. Hanya melihat tombol Beranda dan aplikasi yang sedang di depan; tidak pernah membaca layar.</string>
-    <string name="a11y_label">Tombol Beranda beacon</string>
+    <string name="a11y_desc">Membuat tombol Beranda di remote membuka Lume. Hanya melihat tombol Beranda dan aplikasi yang sedang di depan; tidak pernah membaca layar.</string>
+    <string name="a11y_label">Tombol Beranda Lume</string>
     <string name="about">Tentang</string>
     <string name="ad_free">layar utama tanpa iklan</string>
     <string name="adb_allow">Izinkan permintaan debug jaringan di layar, lalu coba lagi</string>
@@ -45,7 +45,7 @@
     <string name="done">Selesai</string>
     <string name="download_failed">Unduhan gagal · pilih untuk mencoba lagi</string>
     <string name="downloading">Mengunduh… %1$d%%</string>
-    <string name="dream_hint">Buka Setelan › Preferensi Perangkat › Screensaver lalu pilih beacon</string>
+    <string name="dream_hint">Buka Setelan › Preferensi Perangkat › Screensaver lalu pilih Lume</string>
     <string name="dur_hm">%1$d j %2$d mnt</string>
     <string name="dur_m">%1$d mnt</string>
     <string name="edge_margin">Margin tepi layar</string>
@@ -88,8 +88,8 @@
     <string name="hub_sound_sub">%1$s · volume</string>
     <string name="hub_ss_sub">%1$s · pratinjau, kecepatan gambar</string>
     <string name="hub_system_sub">Bahasa, margin, memori, layar utama, Nuvio, aplikasi tersembunyi</string>
-    <string name="hub_updates_pending">Pembaruan tersedia · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Pembaruan, Nuvio Beacon, Live TV, yang baru</string>
+    <string name="hub_updates_pending">Pembaruan tersedia · Live TV</string>
+    <string name="hub_updates_sub">Pembaruan, Live TV, yang baru</string>
     <string name="installer_failed">Tidak bisa memulai pemasang · pilih untuk mencoba lagi</string>
     <string name="lang_device">Bahasa perangkat</string>
     <string name="language">Bahasa</string>
@@ -113,7 +113,7 @@
     <string name="mem_foot">OK menutup aplikasi latar belakang yang tidak dipakai · abu-abu = Android sendiri</string>
     <string name="mem_free_of">%1$s kosong dari %2$s</string>
     <string name="mem_off">Debug jaringan mati di proyektor, jadi memori tiap aplikasi tidak bisa dibaca. Aktifkan di Opsi developer untuk melihatnya di sini.</string>
-    <string name="mem_waiting">Di layar sekarang: “Izinkan debug jaringan?” Centang Selalu izinkan lalu pilih Izinkan. beacon hanya memakainya untuk membaca memori dan menutup aplikasi latar belakang.</string>
+    <string name="mem_waiting">Di layar sekarang: “Izinkan debug jaringan?” Centang Selalu izinkan lalu pilih Izinkan. Lume hanya memakainya untuk membaca memori dan menutup aplikasi latar belakang.</string>
     <string name="memory">Memori</string>
     <string name="menu_category">☰  Kategori</string>
     <string name="menu_customise">Sesuaikan Beranda</string>
@@ -124,10 +124,10 @@
     <string name="nav_sounds">Suara navigasi</string>
     <string name="nav_sounds_off">Suara navigasi mati</string>
     <string name="nav_sounds_on">Suara navigasi aktif</string>
-    <string name="nb_download">Unduh Nuvio Beacon</string>
-    <string name="nb_installed">Nuvio Beacon terpasang · beacon kini memakainya untuk Lanjutkan menonton dan profil</string>
-    <string name="nb_sub">Dibuat untuk beacon</string>
-    <string name="nb_updated">Nuvio Beacon diperbarui</string>
+    <string name="nb_download">Unduh Nuvio</string>
+    <string name="nb_installed">Nuvio terpasang · Lume kini memakainya untuk Lanjutkan menonton dan profil</string>
+    <string name="nb_sub">Dibuat untuk Lume</string>
+    <string name="nb_updated">Nuvio diperbarui</string>
     <string name="new_build">Versi baru tersedia (%1$s) · pilih untuk memasang</string>
     <string name="next_prog">Berikutnya  %1$s  %2$s</string>
     <string name="no_build">Belum ada versi untuk TV ini</string>
@@ -167,9 +167,8 @@
     <string name="pick_another">Pilih kategori atau bahasa lain di atas</string>
     <string name="pin_home">Sematkan ke Beranda</string>
     <string name="pin_limit">Maksimal %1$d aplikasi di Beranda · lepas satu untuk menambah yang lain</string>
-    <string name="profiles_nb">Profil Nuvio Beacon</string>
+    <string name="profiles_nb">Profil Nuvio</string>
     <string name="profiles_nuvio">Profil Nuvio</string>
-    <string name="projector_settings">Setelan proyektor</string>
     <string name="rearrange">Atur ulang</string>
     <string name="remove_cw">Hapus dari Lanjutkan menonton</string>
     <string name="removed">Dihapus</string>
@@ -230,9 +229,9 @@
     <string name="then_prog">Lalu  %1$s  %2$s</string>
     <string name="this_home">" (layar utama ini)"</string>
     <string name="time_left">Sisa %1$s</string>
-    <string name="to_beacon_msg">Mematikan beranda Google (tetap terpasang) dan membuat tombol Beranda membuka beacon.</string>
-    <string name="to_beacon_title">Jadikan beacon layar utama?</string>
-    <string name="to_google_msg">Mengaktifkan lagi beranda Google dan menjadikannya layar utama. Rekomendasinya tetap mati. beacon tetap terpasang: buka dari aplikasi Anda kapan saja untuk kembali.</string>
+    <string name="to_beacon_msg">Mematikan beranda Google (tetap terpasang) dan membuat tombol Beranda membuka Lume.</string>
+    <string name="to_beacon_title">Jadikan Lume layar utama?</string>
+    <string name="to_google_msg">Mengaktifkan lagi beranda Google dan menjadikannya layar utama. Rekomendasinya tetap mati. Lume tetap terpasang: buka dari aplikasi Anda kapan saja untuk kembali.</string>
     <string name="to_google_title">Kembali ke layar utama Google TV?</string>
     <string name="today">Hari ini</string>
     <string name="tonight">·  Malam ini · sekitar %1$s untuk mengejar</string>
@@ -242,7 +241,7 @@
     <string name="unpin_home">Lepas dari Beranda</string>
     <string name="up_to_date_build">Terbaru (versi %1$s) · pilih untuk memeriksa lagi</string>
     <string name="update_available">Pembaruan tersedia</string>
-    <string name="update_beacon">Perbarui beacon</string>
+    <string name="update_beacon">Perbarui Lume</string>
     <string name="update_not_installed">Pembaruan tidak terpasang</string>
     <string name="update_tap">Ketuk untuk mencari versi baru</string>
     <string name="using_app">Memakai %1$s untuk Lanjutkan menonton dan pemutaran</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- beacon's on-screen text. English is the default; values-es and values-ru hold the same keys. -->
 <resources>
-    <string name="a11y_desc">Позволяет кнопке «Домой» на пульте открывать beacon. Видит только нажатие «Домой» и то, какое приложение открыто; экран не читает.</string>
-    <string name="a11y_label">Кнопка «Домой» для beacon</string>
+    <string name="a11y_desc">Позволяет кнопке «Домой» на пульте открывать Lume. Видит только нажатие «Домой» и то, какое приложение открыто; экран не читает.</string>
+    <string name="a11y_label">Кнопка «Домой» для Lume</string>
     <string name="about">О приложении</string>
     <string name="ad_free">главный экран без рекламы</string>
     <string name="adb_allow">Разрешите отладку по сети в окне на экране и повторите попытку</string>
@@ -45,7 +45,7 @@
     <string name="done">Готово</string>
     <string name="download_failed">Ошибка загрузки · выберите, чтобы повторить</string>
     <string name="downloading">Загрузка… %1$d%%</string>
-    <string name="dream_hint">Откройте Настройки › Настройки устройства › Заставка и выберите beacon</string>
+    <string name="dream_hint">Откройте Настройки › Настройки устройства › Заставка и выберите Lume</string>
     <string name="dur_hm">%1$d ч %2$d мин</string>
     <string name="dur_m">%1$d мин</string>
     <string name="edge_margin">Отступ от края экрана</string>
@@ -92,8 +92,8 @@
     <string name="hub_sound_sub">%1$s · громкость</string>
     <string name="hub_ss_sub">%1$s · предпросмотр, смена картинок</string>
     <string name="hub_system_sub">Язык, поля, память, главный экран, Nuvio, скрытые приложения</string>
-    <string name="hub_updates_pending">Доступно обновление · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Обновления, Nuvio Beacon, Live TV, список изменений</string>
+    <string name="hub_updates_pending">Доступно обновление · Live TV</string>
+    <string name="hub_updates_sub">Обновления, Live TV, список изменений</string>
     <string name="installer_failed">Не удалось запустить установщик · выберите, чтобы повторить</string>
     <string name="lang_device">Язык устройства</string>
     <string name="language">Язык</string>
@@ -119,7 +119,7 @@
     <string name="mem_foot">OK закрывает фоновые приложения, которыми вы не пользуетесь · серым — сам Android</string>
     <string name="mem_free_of">Свободно %1$s из %2$s</string>
     <string name="mem_off">Отладка по сети на проекторе выключена, поэтому память по приложениям не видна. Включите её в меню «Для разработчиков», чтобы видеть её здесь.</string>
-    <string name="mem_waiting">Сейчас на экране: «Разрешить отладку по сети?». Отметьте «Всегда разрешать» и выберите «Разрешить». beacon использует это только чтобы видеть память и закрывать фоновые приложения.</string>
+    <string name="mem_waiting">Сейчас на экране: «Разрешить отладку по сети?». Отметьте «Всегда разрешать» и выберите «Разрешить». Lume использует это только чтобы видеть память и закрывать фоновые приложения.</string>
     <string name="memory">Память</string>
     <string name="menu_category">☰  Категория</string>
     <string name="menu_customise">Настроить главный экран</string>
@@ -130,10 +130,10 @@
     <string name="nav_sounds">Звуки навигации</string>
     <string name="nav_sounds_off">Звуки навигации выключены</string>
     <string name="nav_sounds_on">Звуки навигации включены</string>
-    <string name="nb_download">Скачать Nuvio Beacon</string>
-    <string name="nb_installed">Nuvio Beacon установлен · теперь beacon использует его для «Продолжить просмотр» и профилей</string>
-    <string name="nb_sub">Создано для beacon</string>
-    <string name="nb_updated">Nuvio Beacon обновлён</string>
+    <string name="nb_download">Скачать Nuvio</string>
+    <string name="nb_installed">Nuvio установлен · теперь Lume использует его для «Продолжить просмотр» и профилей</string>
+    <string name="nb_sub">Создано для Lume</string>
+    <string name="nb_updated">Nuvio обновлён</string>
     <string name="new_build">Доступна новая сборка (%1$s) · выберите, чтобы установить</string>
     <string name="next_prog">Далее  %1$s  %2$s</string>
     <string name="no_build">Для этого телевизора пока нет сборки</string>
@@ -174,9 +174,8 @@
     <string name="pin">PIN</string>
     <string name="pin_home">Закрепить на главном экране</string>
     <string name="pin_limit">На главном экране можно закрепить не больше %1$d приложений · открепите одно, чтобы добавить другое</string>
-    <string name="profiles_nb">Профили Nuvio Beacon</string>
+    <string name="profiles_nb">Профили Nuvio</string>
     <string name="profiles_nuvio">Профили Nuvio</string>
-    <string name="projector_settings">Настройки проектора</string>
     <string name="rearrange">Переставить</string>
     <string name="remove_cw">Убрать из «Продолжить просмотр»</string>
     <string name="removed">Убрано</string>
@@ -238,9 +237,9 @@
     <string name="then_prog">Затем  %1$s  %2$s</string>
     <string name="this_home">" (этот главный экран)"</string>
     <string name="time_left">Осталось %1$s</string>
-    <string name="to_beacon_msg">Выключает главный экран Google (он остаётся установленным), и кнопка «Домой» начинает открывать beacon.</string>
-    <string name="to_beacon_title">Сделать beacon главным экраном?</string>
-    <string name="to_google_msg">Снова включает главный экран Google и делает его основным. Его рекомендации остаются выключенными. beacon остаётся установленным: откройте его из списка приложений, чтобы вернуться.</string>
+    <string name="to_beacon_msg">Выключает главный экран Google (он остаётся установленным), и кнопка «Домой» начинает открывать Lume.</string>
+    <string name="to_beacon_title">Сделать Lume главным экраном?</string>
+    <string name="to_google_msg">Снова включает главный экран Google и делает его основным. Его рекомендации остаются выключенными. Lume остаётся установленным: откройте его из списка приложений, чтобы вернуться.</string>
     <string name="to_google_title">Вернуться на главный экран Google TV?</string>
     <string name="today">Сегодня</string>
     <string name="tonight">·  Сегодня вечером · около %1$s, чтобы всё досмотреть</string>
@@ -250,7 +249,7 @@
     <string name="unpin_home">Открепить с главного экрана</string>
     <string name="up_to_date_build">Актуально (сборка %1$s) · выберите, чтобы проверить снова</string>
     <string name="update_available">Доступно обновление</string>
-    <string name="update_beacon">Обновить beacon</string>
+    <string name="update_beacon">Обновить Lume</string>
     <string name="update_not_installed">Обновление не установлено</string>
     <string name="update_tap">Нажмите, чтобы проверить новую версию</string>
     <string name="using_app">%1$s теперь используется для «Продолжить просмотр» и воспроизведения</string>

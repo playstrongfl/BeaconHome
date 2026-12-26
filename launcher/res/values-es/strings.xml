@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- beacon's on-screen text. English is the default; values-es and values-ru hold the same keys. -->
 <resources>
-    <string name="a11y_desc">Permite que el botón Inicio del mando abra beacon. Solo ve la tecla Inicio y qué app está en primer plano; nunca lee la pantalla.</string>
-    <string name="a11y_label">Botón Inicio de beacon</string>
+    <string name="a11y_desc">Permite que el botón Inicio del mando abra Lume. Solo ve la tecla Inicio y qué app está en primer plano; nunca lee la pantalla.</string>
+    <string name="a11y_label">Botón Inicio de Lume</string>
     <string name="about">Acerca de</string>
     <string name="ad_free">pantalla de inicio sin anuncios</string>
     <string name="adb_allow">Acepta el aviso de depuración de red en pantalla y vuelve a intentarlo</string>
@@ -45,7 +45,7 @@
     <string name="done">Hecho</string>
     <string name="download_failed">La descarga falló · selecciona para reintentar</string>
     <string name="downloading">Descargando… %1$d %%</string>
-    <string name="dream_hint">Abre Ajustes › Preferencias del dispositivo › Protector de pantalla y elige beacon</string>
+    <string name="dream_hint">Abre Ajustes › Preferencias del dispositivo › Protector de pantalla y elige Lume</string>
     <string name="dur_hm">%1$d h %2$d min</string>
     <string name="dur_m">%1$d min</string>
     <string name="edge_margin">Margen del borde</string>
@@ -82,6 +82,7 @@
     <string name="greet_morning">Buenos días</string>
     <string name="greet_night">Buenas noches</string>
     <string name="has_pin">%1$s tiene PIN: elígelo en Nuvio</string>
+    <string name="hdmi_none">Este aparato no tiene entradas HDMI. Usa el botón de entrada del control de tu TV.</string>
     <string name="hdmi_failed">No se pudo abrir la entrada HDMI</string>
     <string name="hide">Ocultar</string>
     <string name="hide_home">Ocultar de Inicio</string>
@@ -91,9 +92,9 @@
     <string name="hub_look_sub">Tema, foco, seguir viendo, superficie, dock</string>
     <string name="hub_sound_sub">%1$s · volumen</string>
     <string name="hub_ss_sub">%1$s · vista previa, velocidad de imágenes</string>
-    <string name="hub_system_sub">Idioma, márgenes, memoria, pantalla de inicio, Nuvio, apps ocultas</string>
-    <string name="hub_updates_pending">Actualización disponible · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Actualizaciones, Nuvio Beacon, Live TV, novedades</string>
+    <string name="hub_system_sub">Idioma, pantalla de inicio, apps de Seguir viendo</string>
+    <string name="hub_updates_pending">Actualización disponible · Live TV</string>
+    <string name="hub_updates_sub">Actualizaciones, Live TV, novedades</string>
     <string name="installer_failed">No se pudo abrir el instalador · selecciona para reintentar</string>
     <string name="lang_device">Idioma del dispositivo</string>
     <string name="language">Idioma</string>
@@ -119,7 +120,7 @@
     <string name="mem_foot">OK cierra las apps en segundo plano que no usas · gris = el propio Android</string>
     <string name="mem_free_of">%1$s libres de %2$s</string>
     <string name="mem_off">La depuración de red está desactivada en el proyector, así que no se puede leer la memoria de cada app. Actívala en Opciones para desarrolladores para verla aquí.</string>
-    <string name="mem_waiting">Ahora en pantalla: «¿Permitir la depuración de red?». Marca Permitir siempre y elige Permitir. beacon solo lo usa para leer la memoria y cerrar apps en segundo plano.</string>
+    <string name="mem_waiting">Ahora en pantalla: «¿Permitir la depuración de red?». Marca Permitir siempre y elige Permitir. Lume solo lo usa para leer la memoria y cerrar apps en segundo plano.</string>
     <string name="memory">Memoria</string>
     <string name="menu_category">☰  Categoría</string>
     <string name="menu_customise">Personalizar Inicio</string>
@@ -130,10 +131,10 @@
     <string name="nav_sounds">Sonidos de navegación</string>
     <string name="nav_sounds_off">Sonidos de navegación desactivados</string>
     <string name="nav_sounds_on">Sonidos de navegación activados</string>
-    <string name="nb_download">Descargar Nuvio Beacon</string>
-    <string name="nb_installed">Nuvio Beacon instalado · beacon ya lo usa para Seguir viendo y los perfiles</string>
-    <string name="nb_sub">Hecho para beacon</string>
-    <string name="nb_updated">Nuvio Beacon actualizado</string>
+    <string name="nb_download">Descargar Nuvio</string>
+    <string name="nb_installed">Nuvio instalado · Lume ya lo usa para Seguir viendo y los perfiles</string>
+    <string name="nb_sub">Hecho para Lume</string>
+    <string name="nb_updated">Nuvio actualizado</string>
     <string name="new_build">Nueva versión disponible (%1$s) · selecciona para instalar</string>
     <string name="next_prog">Después  %1$s  %2$s</string>
     <string name="no_build">Aún no hay versión para este televisor</string>
@@ -174,9 +175,8 @@
     <string name="pin">PIN</string>
     <string name="pin_home">Fijar en Inicio</string>
     <string name="pin_limit">Solo se permiten %1$d apps en Inicio · quita una para añadir otra</string>
-    <string name="profiles_nb">Perfiles de Nuvio Beacon</string>
+    <string name="profiles_nb">Perfiles de Nuvio</string>
     <string name="profiles_nuvio">Perfiles de Nuvio</string>
-    <string name="projector_settings">Ajustes del proyector</string>
     <string name="rearrange">Reordenar</string>
     <string name="remove_cw">Quitar de Seguir viendo</string>
     <string name="removed">Quitado</string>
@@ -210,10 +210,14 @@
     <string name="size_regular">Normal</string>
     <string name="size_small">Pequeño</string>
     <string name="cw_size">Tamaño de las tarjetas</string>
+    <string name="open_sys">Abrir ajustes del sistema</string>
+    <string name="open_sys_sub">Los ajustes propios de tu TV</string>
+    <string name="wifi_sub">Elige o cambia tu red</string>
+    <string name="cwapps_note">Cada app decide si comparte lo que estás viendo. Si una no aparece nunca aquí, es que no lo comparte con la TV.</string>
     <string name="page_cwapps">Apps de Seguir viendo</string>
     <string name="cwapps_sub">Elige qué apps aparecen</string>
     <string name="cwapps_hint">Mostrar estas apps en Seguir viendo</string>
-    <string name="cwapps_empty">Aún no hay nada en Seguir viendo. Las apps aparecen aquí cuando empiezas a ver algo en ellas.</string>
+    <string name="cwapps_empty">Todavía no hay apps de streaming en esta TV. Instala una y aparecerá aquí.</string>
     <string name="src_online">Lista comprobada</string>
     <string name="src_validated">Lista validada</string>
     <string name="src_working">✓ Funcionan</string>
@@ -244,9 +248,9 @@
     <string name="then_prog">Después  %1$s  %2$s</string>
     <string name="this_home">" (esta pantalla de inicio)"</string>
     <string name="time_left">Quedan %1$s</string>
-    <string name="to_beacon_msg">Desactiva el inicio de Google (sigue instalado) y hace que el botón Inicio abra beacon.</string>
-    <string name="to_beacon_title">¿Usar beacon como pantalla de inicio?</string>
-    <string name="to_google_msg">Vuelve a activar el inicio de Google y lo pone como pantalla de inicio. Sus recomendaciones siguen desactivadas. beacon sigue instalado: ábrelo desde tus apps cuando quieras para volver.</string>
+    <string name="to_beacon_msg">Desactiva el inicio de Google (sigue instalado) y hace que el botón Inicio abra Lume.</string>
+    <string name="to_beacon_title">¿Usar Lume como pantalla de inicio?</string>
+    <string name="to_google_msg">Vuelve a activar el inicio de Google y lo pone como pantalla de inicio. Sus recomendaciones siguen desactivadas. Lume sigue instalado: ábrelo desde tus apps cuando quieras para volver.</string>
     <string name="to_google_title">¿Volver a la pantalla de inicio de Google TV?</string>
     <string name="today">Hoy</string>
     <string name="tonight">·  Esta noche · unos %1$s para ponerte al día</string>
@@ -256,7 +260,7 @@
     <string name="unpin_home">Quitar de Inicio</string>
     <string name="up_to_date_build">Actualizado (versión %1$s) · selecciona para volver a comprobar</string>
     <string name="update_available">Actualización disponible</string>
-    <string name="update_beacon">Actualizar beacon</string>
+    <string name="update_beacon">Actualizar Lume</string>
     <string name="update_not_installed">No se instaló la actualización</string>
     <string name="update_tap">Pulsa para buscar una versión nueva</string>
     <string name="using_app">Se usará %1$s para Seguir viendo y la reproducción</string>

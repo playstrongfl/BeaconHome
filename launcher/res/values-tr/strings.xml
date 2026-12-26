@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- beacon's on-screen text. Missing keys fall back to English (res/values). -->
 <resources>
-    <string name="a11y_desc">Kumandanın Ana ekran tuşunun beacon’ı açmasını sağlar. Yalnızca Ana ekran tuşunu ve öndeki uygulamayı görür; ekranı asla okumaz.</string>
-    <string name="a11y_label">beacon Ana ekran tuşu</string>
+    <string name="a11y_desc">Kumandanın Ana ekran tuşunun Lume’yi açmasını sağlar. Yalnızca Ana ekran tuşunu ve öndeki uygulamayı görür; ekranı asla okumaz.</string>
+    <string name="a11y_label">Lume Ana ekran tuşu</string>
     <string name="about">Hakkında</string>
     <string name="ad_free">reklamsız ana ekran</string>
     <string name="adb_allow">Ekrandaki ağ hata ayıklama isteğine izin verin, sonra tekrar deneyin</string>
@@ -45,7 +45,7 @@
     <string name="done">Tamam</string>
     <string name="download_failed">İndirme başarısız · tekrar denemek için seçin</string>
     <string name="downloading">İndiriliyor… %%%1$d</string>
-    <string name="dream_hint">Ayarlar › Cihaz Tercihleri › Ekran koruyucu’yu açıp beacon’ı seçin</string>
+    <string name="dream_hint">Ayarlar › Cihaz Tercihleri › Ekran koruyucu’yu açıp Lume’yi seçin</string>
     <string name="dur_hm">%1$d sa %2$d dk</string>
     <string name="dur_m">%1$d dk</string>
     <string name="edge_margin">Kenar boşluğu</string>
@@ -88,8 +88,8 @@
     <string name="hub_sound_sub">%1$s · ses düzeyi</string>
     <string name="hub_ss_sub">%1$s · önizleme, görsel hızı</string>
     <string name="hub_system_sub">Dil, kenar boşlukları, bellek, ana ekran, Nuvio, gizli uygulamalar</string>
-    <string name="hub_updates_pending">Güncelleme var · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Güncellemeler, Nuvio Beacon, Live TV, yenilikler</string>
+    <string name="hub_updates_pending">Güncelleme var · Live TV</string>
+    <string name="hub_updates_sub">Güncellemeler, Live TV, yenilikler</string>
     <string name="installer_failed">Yükleyici başlatılamadı · tekrar denemek için seçin</string>
     <string name="lang_device">Cihaz dili</string>
     <string name="language">Dil</string>
@@ -113,7 +113,7 @@
     <string name="mem_foot">OK, kullanmadığınız arka plan uygulamalarını kapatır · gri = Android’in kendisi</string>
     <string name="mem_free_of">%2$s içinde %1$s boş</string>
     <string name="mem_off">Projektörde ağ hata ayıklama kapalı, bu yüzden uygulama başına bellek okunamıyor. Burada görmek için Geliştirici seçeneklerinden açın.</string>
-    <string name="mem_waiting">Şu an ekranda: “Ağ hata ayıklamaya izin verilsin mi?” Her zaman izin ver’i işaretleyip İzin ver’i seçin. beacon bunu yalnızca belleği okumak ve arka plan uygulamalarını kapatmak için kullanır.</string>
+    <string name="mem_waiting">Şu an ekranda: “Ağ hata ayıklamaya izin verilsin mi?” Her zaman izin ver’i işaretleyip İzin ver’i seçin. Lume bunu yalnızca belleği okumak ve arka plan uygulamalarını kapatmak için kullanır.</string>
     <string name="memory">Bellek</string>
     <string name="menu_category">☰  Kategori</string>
     <string name="menu_customise">Ana ekranı özelleştir</string>
@@ -124,10 +124,10 @@
     <string name="nav_sounds">Gezinme sesleri</string>
     <string name="nav_sounds_off">Gezinme sesleri kapalı</string>
     <string name="nav_sounds_on">Gezinme sesleri açık</string>
-    <string name="nb_download">Nuvio Beacon’ı indir</string>
-    <string name="nb_installed">Nuvio Beacon yüklendi · beacon artık izlemeye devam et ve profiller için onu kullanıyor</string>
-    <string name="nb_sub">beacon için yapıldı</string>
-    <string name="nb_updated">Nuvio Beacon güncellendi</string>
+    <string name="nb_download">Nuvio’yu indir</string>
+    <string name="nb_installed">Nuvio yüklendi · Lume artık izlemeye devam et ve profiller için onu kullanıyor</string>
+    <string name="nb_sub">Lume için yapıldı</string>
+    <string name="nb_updated">Nuvio güncellendi</string>
     <string name="new_build">Yeni sürüm var (%1$s) · yüklemek için seçin</string>
     <string name="next_prog">Sonra  %1$s  %2$s</string>
     <string name="no_build">Bu TV için henüz sürüm yok</string>
@@ -167,9 +167,8 @@
     <string name="pick_another">Üstten başka bir kategori ya da dil seçin</string>
     <string name="pin_home">Ana ekrana sabitle</string>
     <string name="pin_limit">Ana ekranda en fazla %1$d uygulama olabilir · başka eklemek için birini kaldırın</string>
-    <string name="profiles_nb">Nuvio Beacon profilleri</string>
+    <string name="profiles_nb">Nuvio profilleri</string>
     <string name="profiles_nuvio">Nuvio profilleri</string>
-    <string name="projector_settings">Projektör ayarları</string>
     <string name="rearrange">Yeniden sırala</string>
     <string name="remove_cw">İzlemeye devam et’ten kaldır</string>
     <string name="removed">Kaldırıldı</string>
@@ -230,9 +229,9 @@
     <string name="then_prog">Ardından  %1$s  %2$s</string>
     <string name="this_home">" (bu ana ekran)"</string>
     <string name="time_left">%1$s kaldı</string>
-    <string name="to_beacon_msg">Google’ın ana ekranını kapatır (yüklü kalır) ve Ana ekran tuşunun beacon’ı açmasını sağlar.</string>
-    <string name="to_beacon_title">beacon ana ekranınız olsun mu?</string>
-    <string name="to_google_msg">Google’ın ana ekranını yeniden açar ve ana ekran yapar. Önerileri kapalı kalır. beacon yüklü kalır: geri dönmek için istediğiniz zaman uygulamalarınızdan açın.</string>
+    <string name="to_beacon_msg">Google’ın ana ekranını kapatır (yüklü kalır) ve Ana ekran tuşunun Lume’yi açmasını sağlar.</string>
+    <string name="to_beacon_title">Lume ana ekranınız olsun mu?</string>
+    <string name="to_google_msg">Google’ın ana ekranını yeniden açar ve ana ekran yapar. Önerileri kapalı kalır. Lume yüklü kalır: geri dönmek için istediğiniz zaman uygulamalarınızdan açın.</string>
     <string name="to_google_title">Google TV ana ekranına dönülsün mü?</string>
     <string name="today">Bugün</string>
     <string name="tonight">·  Bu akşam · yetişmek için yaklaşık %1$s</string>
@@ -242,7 +241,7 @@
     <string name="unpin_home">Ana ekrandan kaldır</string>
     <string name="up_to_date_build">Güncel (sürüm %1$s) · tekrar denetlemek için seçin</string>
     <string name="update_available">Güncelleme var</string>
-    <string name="update_beacon">beacon’ı güncelle</string>
+    <string name="update_beacon">Lume’yi güncelle</string>
     <string name="update_not_installed">Güncelleme yüklenmedi</string>
     <string name="update_tap">Yeni sürüm aramak için dokunun</string>
     <string name="using_app">İzlemeye devam et ve oynatma için %1$s kullanılıyor</string>

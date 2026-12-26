@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- beacon's on-screen text. Missing keys fall back to English (res/values). -->
 <resources>
-    <string name="a11y_desc">Permet au bouton Accueil de la télécommande d’ouvrir beacon. Il ne voit que la touche Accueil et l’appli au premier plan ; il ne lit jamais l’écran.</string>
-    <string name="a11y_label">Bouton Accueil de beacon</string>
+    <string name="a11y_desc">Permet au bouton Accueil de la télécommande d’ouvrir Lume. Il ne voit que la touche Accueil et l’appli au premier plan ; il ne lit jamais l’écran.</string>
+    <string name="a11y_label">Bouton Accueil de Lume</string>
     <string name="about">À propos</string>
     <string name="ad_free">écran d’accueil sans publicité</string>
     <string name="adb_allow">Acceptez la demande de débogage réseau à l’écran, puis réessayez</string>
@@ -45,7 +45,7 @@
     <string name="done">Terminé</string>
     <string name="download_failed">Échec du téléchargement · sélectionnez pour réessayer</string>
     <string name="downloading">Téléchargement… %1$d %%</string>
-    <string name="dream_hint">Ouvrez Paramètres › Préférences de l’appareil › Économiseur d’écran et choisissez beacon</string>
+    <string name="dream_hint">Ouvrez Paramètres › Préférences de l’appareil › Économiseur d’écran et choisissez Lume</string>
     <string name="dur_hm">%1$d h %2$d min</string>
     <string name="dur_m">%1$d min</string>
     <string name="edge_margin">Marge des bords</string>
@@ -88,8 +88,8 @@
     <string name="hub_sound_sub">%1$s · volume</string>
     <string name="hub_ss_sub">%1$s · aperçu, vitesse des images</string>
     <string name="hub_system_sub">Langue, marges, mémoire, écran d’accueil, Nuvio, applis masquées</string>
-    <string name="hub_updates_pending">Mise à jour disponible · Nuvio Beacon, Live TV</string>
-    <string name="hub_updates_sub">Mises à jour, Nuvio Beacon, Live TV, nouveautés</string>
+    <string name="hub_updates_pending">Mise à jour disponible · Live TV</string>
+    <string name="hub_updates_sub">Mises à jour, Live TV, nouveautés</string>
     <string name="installer_failed">Impossible de lancer l’installation · sélectionnez pour réessayer</string>
     <string name="lang_device">Langue de l’appareil</string>
     <string name="language">Langue</string>
@@ -113,7 +113,7 @@
     <string name="mem_foot">OK ferme les applis en arrière-plan inutilisées · gris = Android lui-même</string>
     <string name="mem_free_of">%1$s libres sur %2$s</string>
     <string name="mem_off">Le débogage réseau est désactivé sur le projecteur : la mémoire par appli ne peut pas être lue. Activez-le dans les Options pour les développeurs pour la voir ici.</string>
-    <string name="mem_waiting">À l’écran : « Autoriser le débogage réseau ? ». Cochez Toujours autoriser et choisissez Autoriser. beacon ne s’en sert que pour lire la mémoire et fermer les applis en arrière-plan.</string>
+    <string name="mem_waiting">À l’écran : « Autoriser le débogage réseau ? ». Cochez Toujours autoriser et choisissez Autoriser. Lume ne s’en sert que pour lire la mémoire et fermer les applis en arrière-plan.</string>
     <string name="memory">Mémoire</string>
     <string name="menu_category">☰  Catégorie</string>
     <string name="menu_customise">Personnaliser l’accueil</string>
@@ -124,10 +124,10 @@
     <string name="nav_sounds">Sons de navigation</string>
     <string name="nav_sounds_off">Sons de navigation désactivés</string>
     <string name="nav_sounds_on">Sons de navigation activés</string>
-    <string name="nb_download">Télécharger Nuvio Beacon</string>
-    <string name="nb_installed">Nuvio Beacon installé · beacon l’utilise désormais pour Reprendre la lecture et les profils</string>
-    <string name="nb_sub">Conçu pour beacon</string>
-    <string name="nb_updated">Nuvio Beacon mis à jour</string>
+    <string name="nb_download">Télécharger Nuvio</string>
+    <string name="nb_installed">Nuvio installé · Lume l’utilise désormais pour Reprendre la lecture et les profils</string>
+    <string name="nb_sub">Conçu pour Lume</string>
+    <string name="nb_updated">Nuvio mis à jour</string>
     <string name="new_build">Nouvelle version disponible (%1$s) · sélectionnez pour l’installer</string>
     <string name="next_prog">Ensuite  %1$s  %2$s</string>
     <string name="no_build">Pas encore de version pour ce téléviseur</string>
@@ -167,9 +167,8 @@
     <string name="pick_another">Choisissez une autre catégorie ou langue en haut</string>
     <string name="pin_home">Épingler sur l’accueil</string>
     <string name="pin_limit">%1$d applis maximum sur l’accueil · retirez-en une pour en ajouter une autre</string>
-    <string name="profiles_nb">Profils Nuvio Beacon</string>
+    <string name="profiles_nb">Profils Nuvio</string>
     <string name="profiles_nuvio">Profils Nuvio</string>
-    <string name="projector_settings">Réglages du projecteur</string>
     <string name="rearrange">Réorganiser</string>
     <string name="remove_cw">Retirer de Reprendre la lecture</string>
     <string name="removed">Retiré</string>
@@ -230,9 +229,9 @@
     <string name="then_prog">Ensuite  %1$s  %2$s</string>
     <string name="this_home">" (cet écran d’accueil)"</string>
     <string name="time_left">Encore %1$s</string>
-    <string name="to_beacon_msg">Désactive l’accueil de Google (il reste installé) et fait ouvrir beacon par le bouton Accueil.</string>
-    <string name="to_beacon_title">Faire de beacon votre écran d’accueil ?</string>
-    <string name="to_google_msg">Réactive l’accueil de Google et en fait l’écran d’accueil. Ses recommandations restent désactivées. beacon reste installé : ouvrez-le depuis vos applis pour revenir quand vous voulez.</string>
+    <string name="to_beacon_msg">Désactive l’accueil de Google (il reste installé) et fait ouvrir Lume par le bouton Accueil.</string>
+    <string name="to_beacon_title">Faire de Lume votre écran d’accueil ?</string>
+    <string name="to_google_msg">Réactive l’accueil de Google et en fait l’écran d’accueil. Ses recommandations restent désactivées. Lume reste installé : ouvrez-le depuis vos applis pour revenir quand vous voulez.</string>
     <string name="to_google_title">Revenir à l’écran d’accueil Google TV ?</string>
     <string name="today">Aujourd’hui</string>
     <string name="tonight">·  Ce soir · environ %1$s pour rattraper</string>
@@ -242,7 +241,7 @@
     <string name="unpin_home">Retirer de l’accueil</string>
     <string name="up_to_date_build">À jour (version %1$s) · sélectionnez pour revérifier</string>
     <string name="update_available">Mise à jour disponible</string>
-    <string name="update_beacon">Mettre à jour beacon</string>
+    <string name="update_beacon">Mettre à jour Lume</string>
     <string name="update_not_installed">Mise à jour non installée</string>
     <string name="update_tap">Appuyez pour rechercher une nouvelle version</string>
     <string name="using_app">%1$s est utilisé pour Reprendre la lecture et la lecture</string>

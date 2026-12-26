@@ -11,7 +11,7 @@ import android.view.View;
 final class Icon extends View {
     static final int WIFI = 1, WIFI_OFF = 2, ETHERNET = 3, HDMI = 4, GEAR = 5, SLIDERS = 6, WALL = 7,
             SEARCH = 8, PLAY = 9, INFO = 10, PREV = 11, NEXT = 12, EYE = 13, APPS = 14, CHECK = 15, NUVIO = 16,
-            SUN = 17, MOON = 18, CLOUD = 19, RAIN = 20, SHIELD = 21, SHIELD_OFF = 22, CHEVRON_DOWN = 23, GRID4 = 24, ORBIT = 25, PIN = 26, UNPIN = 27, LEFT = 28, RIGHT = 29, PLUS = 30, BEACON = 31, SPEAKER = 32, DOWNLOAD = 33, LIGHTHOUSE = 34,
+            SUN = 17, MOON = 18, CLOUD = 19, RAIN = 20, SHIELD = 21, SHIELD_OFF = 22, CHEVRON_DOWN = 23, GRID4 = 24, ORBIT = 25, PIN = 26, UNPIN = 27, LEFT = 28, RIGHT = 29, PLUS = 30, LUME = 31, SPEAKER = 32, DOWNLOAD = 33, OPEN = 34,
             // genres (streaming service pages)
             G_ACTION = 35, G_COMEDY = 36, G_DRAMA = 37, G_SCIFI = 38, G_HORROR = 39, G_THRILLER = 40, G_CRIME = 41,
             G_ANIMATION = 42, G_DOCUMENTARY = 43, G_FAMILY = 44, G_ROMANCE = 45, G_MYSTERY = 46,
@@ -24,6 +24,8 @@ final class Icon extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final RectF r = new RectF();
+    /** Where each gear tooth's four corners sit, as angles either side of its middle. */
+    private static final double[] GEAR_ANGLE = {-0.25, -0.16, 0.16, 0.25};
 
     Icon(Context c, int type) {
         super(c);
@@ -73,17 +75,24 @@ final class Icon extends View {
                 c.drawPath(path, p);
                 c.drawLine(7, 11.5f, 17, 11.5f, p);
                 break;
-            case GEAR: {
-                c.drawCircle(12, 12, 3.2f, p);
+            case GEAR:
+                // a solid cog: eight flat-topped teeth round a body with a hole in the middle
+                path.reset();
                 for (int i = 0; i < 8; i++) {
                     double a = Math.PI * 2 * i / 8;
-                    float x1 = 12 + (float) Math.cos(a) * 6.4f, y1 = 12 + (float) Math.sin(a) * 6.4f;
-                    float x2 = 12 + (float) Math.cos(a) * 9f, y2 = 12 + (float) Math.sin(a) * 9f;
-                    c.drawLine(x1, y1, x2, y2, p);
+                    for (int k = 0; k < 4; k++) {
+                        double t = a + GEAR_ANGLE[k];
+                        float rad = k == 0 || k == 3 ? 7.6f : 10.4f;
+                        float x = 12 + (float) Math.cos(t) * rad, y = 12 + (float) Math.sin(t) * rad;
+                        if (i == 0 && k == 0) path.moveTo(x, y); else path.lineTo(x, y);
+                    }
                 }
-                c.drawCircle(12, 12, 6.4f, p);
+                path.close();
+                path.addCircle(12, 12, 3.4f, Path.Direction.CW);
+                path.setFillType(Path.FillType.EVEN_ODD);
+                c.drawPath(path, fill);
+                path.setFillType(Path.FillType.WINDING);
                 break;
-            }
             case SLIDERS:
                 c.drawLine(4, 7, 20, 7, p); c.drawLine(4, 12, 20, 12, p); c.drawLine(4, 17, 20, 17, p);
                 fill.setColor(color);
@@ -174,34 +183,28 @@ final class Icon extends View {
                 c.drawCircle(7, 7, 2.2f, fill); c.drawCircle(17, 7, 2.2f, fill);
                 c.drawCircle(7, 17, 2.2f, fill); c.drawCircle(17, 17, 2.2f, fill);
                 break;
-            case BEACON:
-                // pulse rings: a solid dot with two fading rings
-                c.drawCircle(12, 12, 2.8f, fill);
-                p.setColor(U.alpha(color, 0.75f)); c.drawCircle(12, 12, 6.6f, p);
-                p.setColor(U.alpha(color, 0.4f)); c.drawCircle(12, 12, 10.1f, p);
-                p.setColor(color);
-                break;
-            case LIGHTHOUSE:
-                // beacon's mark: a lighthouse under two signal arcs, standing on a curved shore
-                p.setStrokeWidth(1.6f);
-                r.set(12 - 4.4f, 8 - 4.4f, 12 + 4.4f, 8 + 4.4f);
-                c.drawArc(r, 150, 240, false, p);
-                p.setColor(U.alpha(color, 0.7f));
-                r.set(12 - 7.6f, 8 - 7.6f, 12 + 7.6f, 8 + 7.6f);
-                c.drawArc(r, 145, 250, false, p);
-                p.setColor(color);
-                path.reset(); // lantern
-                path.moveTo(12, 5.2f); path.lineTo(13.7f, 6.5f); path.lineTo(13.7f, 9f); path.lineTo(10.3f, 9f); path.lineTo(10.3f, 6.5f); path.close();
-                c.drawPath(path, fill);
-                r.set(9.6f, 9.5f, 14.4f, 10.6f); // gallery
-                c.drawRoundRect(r, 0.4f, 0.4f, fill);
-                path.reset(); // tower
-                path.moveTo(10.5f, 11.1f); path.lineTo(13.5f, 11.1f); path.lineTo(15.1f, 20f); path.lineTo(8.9f, 20f); path.close();
-                c.drawPath(path, fill);
-                path.reset(); // shore
-                path.moveTo(5.5f, 21.6f); path.quadTo(12, 19.6f, 18.5f, 21.6f);
+            case LUME:
+                // Lume's mark: a house standing on an L whose stem rises past the roof
+                p.setStrokeWidth(2.2f);
+                path.reset();
+                path.moveTo(6.2f, 3.2f); path.lineTo(6.2f, 16.2f);
+                path.cubicTo(6.2f, 19.2f, 8f, 20.8f, 11f, 20.8f); path.lineTo(20.6f, 20.8f);
                 c.drawPath(path, p);
+                path.reset(); path.moveTo(2.6f, 11.2f); path.lineTo(12.4f, 3.6f); path.lineTo(22f, 11.2f);
+                c.drawPath(path, p);
+                p.setStrokeWidth(1.6f);
+                path.reset(); path.moveTo(18.4f, 11.6f); path.lineTo(18.4f, 16.8f); path.lineTo(10.2f, 16.8f);
+                c.drawPath(path, p);
+                r.set(11.6f, 11.4f, 14.9f, 16.6f);
+                c.drawRoundRect(r, 0.6f, 0.6f, fill);
                 p.setStrokeWidth(1.8f);
+                break;
+            case OPEN:   // opens something outside Lume: an arrow leaving a box
+                path.reset(); path.moveTo(14, 4); path.lineTo(20, 4); path.lineTo(20, 10);
+                c.drawPath(path, p);
+                c.drawLine(20, 4, 11.5f, 12.5f, p);
+                path.reset(); path.moveTo(19, 13.5f); path.lineTo(19, 19); path.lineTo(5, 19); path.lineTo(5, 5); path.lineTo(10.5f, 5);
+                c.drawPath(path, p);
                 break;
             case ORBIT:
                 c.drawCircle(12, 12, 4.2f, fill);

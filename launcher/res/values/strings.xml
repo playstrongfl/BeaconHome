@@ -82,6 +82,7 @@
     <string name="greet_morning">Good morning</string>
     <string name="greet_night">Good night</string>
     <string name="has_pin">%1$s has a PIN — choose it in Nuvio</string>
+    <string name="hdmi_none">This box has no HDMI inputs of its own. Use the Input button on your TV\'s remote.</string>
     <string name="hdmi_failed">Couldn\'t open the HDMI input</string>
     <string name="hide">Hide</string>
     <string name="hide_home">Hide from Home</string>
@@ -91,7 +92,7 @@
     <string name="hub_look_sub">Theme, focus, continue watching, surface, dock</string>
     <string name="hub_sound_sub">%1$s · volume</string>
     <string name="hub_ss_sub">%1$s · preview, artwork speed</string>
-    <string name="hub_system_sub">Language, margins, memory, home screen, Nuvio, hidden apps</string>
+    <string name="hub_system_sub">Language, home screen, continue watching apps</string>
     <string name="hub_updates_pending">Update available · Live TV</string>
     <string name="hub_updates_sub">Updates, Live TV, changelog</string>
     <string name="installer_failed">Couldn\'t start the installer · select to retry</string>
@@ -130,10 +131,10 @@
     <string name="nav_sounds">Navigation sounds</string>
     <string name="nav_sounds_off">Navigation sounds off</string>
     <string name="nav_sounds_on">Navigation sounds on</string>
-    <string name="nb_download">Download Nuvio Beacon</string>
-    <string name="nb_installed">Nuvio Beacon installed · beacon now uses it for Continue watching and profiles</string>
+    <string name="nb_download">Download Nuvio</string>
+    <string name="nb_installed">Nuvio installed · Lume now uses it for Continue watching and profiles</string>
     <string name="nb_sub">Built for Lume</string>
-    <string name="nb_updated">Nuvio Beacon updated</string>
+    <string name="nb_updated">Nuvio updated</string>
     <string name="new_build">New build available (%1$s) · select to install</string>
     <string name="next_prog">Next  %1$s  %2$s</string>
     <string name="no_build">No build for this TV yet</string>
@@ -174,9 +175,8 @@
     <string name="pin">PIN</string>
     <string name="pin_home">Pin to Home</string>
     <string name="pin_limit">Only %1$d apps allowed on Home · unpin one to add another</string>
-    <string name="profiles_nb">Nuvio Beacon profiles</string>
+    <string name="profiles_nb">Nuvio profiles</string>
     <string name="profiles_nuvio">Nuvio profiles</string>
-    <string name="projector_settings">Projector settings</string>
     <string name="rearrange">Rearrange</string>
     <string name="remove_cw">Remove from Continue watching</string>
     <string name="removed">Removed</string>
@@ -210,10 +210,14 @@
     <string name="size_regular">Regular</string>
     <string name="size_small">Small</string>
     <string name="cw_size">Card size</string>
+    <string name="open_sys">Open System Settings</string>
+    <string name="open_sys_sub">Your TV\'s own settings</string>
+    <string name="wifi_sub">Choose or change your network</string>
+    <string name="cwapps_note">Each app decides whether to share what you\'re watching. If one never shows up here, it isn\'t sharing with the TV.</string>
     <string name="page_cwapps">Continue watching apps</string>
     <string name="cwapps_sub">Choose which apps appear</string>
     <string name="cwapps_hint">Show these apps in Continue watching</string>
-    <string name="cwapps_empty">Nothing is in Continue watching yet. Apps show up here once you have started watching in them.</string>
+    <string name="cwapps_empty">No streaming apps found on this TV yet. Install one and it shows up here.</string>
     <string name="src_online">Health-checked list</string>
     <string name="src_validated">Validated list</string>
     <string name="src_working">✓ Working</string>

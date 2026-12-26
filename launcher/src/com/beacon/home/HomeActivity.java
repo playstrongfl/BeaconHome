@@ -76,7 +76,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (started) U.MAIN.postDelayed(this, 15000);
         }
     };
-    private Icon weatherIcon, wifiIcon;
+    private Icon weatherIcon;
+    private Icon wifiIcon;           // the Wi-Fi row's icon while the menu's first page is up: it shows the live signal
+    private View clockRow;
 
     // hero
     private LinearLayout hero;
@@ -263,8 +265,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void refreshUpdatePill() {
         if (updatePill == null) return;
         boolean on = Updater.pending(this);
-        if (!on && updatePill.hasFocus()) menuPill.requestFocus();
+        if (!on && updatePill.hasFocus()) settingsBtn.requestFocus();
         updatePill.setVisibility(on ? View.VISIBLE : View.GONE);
+        hdmiBtn.setNextFocusLeftId((on ? updatePill : hdmiBtn).getId());
     }
 
     @Override protected void onStop() {
@@ -450,6 +453,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         List<String> need = new ArrayList<>();
         for (String p : new String[] {Manifest.permission.READ_EXTERNAL_STORAGE,
                 "com.android.providers.tv.permission.READ_EPG_DATA", "android.permission.READ_TV_LISTINGS"}) {
+            // Android 13 dropped the storage one: asking there could only flash an empty permission screen
+            if (android.os.Build.VERSION.SDK_INT >= 33 && Manifest.permission.READ_EXTERNAL_STORAGE.equals(p)) continue;
             if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) need.add(p);
         }
         if (!need.isEmpty()) try { requestPermissions(need.toArray(new String[0]), 7); } catch (Throwable ignored) {}
@@ -468,7 +473,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void build() {
         mode = U.mode(this);
         EDGE = V.edge(this);
-        wallArt = null; memPanel = null; scrim = null; menuPanel = null; menuHost = null; menuOpen = false;
+        wallArt = null; memPanel = null; scrim = null; menuPanel = null; menuHost = null; menuOpen = false; wifiIcon = null;
         root.removeAllViews();
         root.setBackgroundColor(V.BG);
         player = null;
@@ -535,30 +540,30 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void buildTopBar() {
         FrameLayout bar = new FrameLayout(this);
         bar.setClipChildren(false);
-        ui.addView(bar, U.flp(U.MATCH, V.dp(34), Gravity.TOP, 0, 0, 0, 0));
+        // 48dp for the large clock; the round buttons stay centred on the same line as before
+        ui.addView(bar, U.flp(U.MATCH, V.dp(48), Gravity.TOP, 0, 0, 0, 0));
         topBar = bar;
-        ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(26 + (EDGE - 48) / 2);
+        ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(19 + (EDGE - 48) / 2);
         bar.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
 
-        // Left: beacon menu pill (customise Home)
-        LinearLayout menu = V.pill(this, 34, 12, 12);
-        Icon mi = new Icon(this, Icon.BEACON);
-        menu.addView(mi, new LinearLayout.LayoutParams(V.dp(14), V.dp(14)));
-        TextView mt = V.text(this, "lume", 15, 800, V.TEXT);
-        mt.setLetterSpacing(-0.02f);
-        menu.addView(mt, lp(U.WRAP, U.WRAP, 7, 0, 6, 0));
-        Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
-        menu.addView(chev, new LinearLayout.LayoutParams(V.dp(11), V.dp(11)));
-        V.tint(menu, V.TEXT);
-        menu.setContentDescription(t(R.string.menu_customise));
-        menu.setOnClickListener(v -> { if (menuOpen) closeMenu(); else showMenu(); });
-        menuPill = menu;
+        // Left: a large clock with the weather beside it
         LinearLayout left = U.row(this);
-        left.setClipChildren(false);
-        left.addView(menu, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
+        clock = V.text(this, "", 34, 400, V.TEXT);
+        clock.setLetterSpacing(0.02f);
+        left.addView(clock);
+        weatherIcon = new Icon(this, Icon.SUN);
+        weatherIcon.setColor(U.alpha(V.TEXT, 0.9f));
+        weatherIcon.setVisibility(View.GONE);
+        left.addView(weatherIcon, lp(V.dp(14), V.dp(14), 16, 0, 5, 0));
+        weatherText = V.text(this, "", 14, 400, U.alpha(V.TEXT, 0.9f));
+        left.addView(weatherText);
+        clockRow = left;
+        bar.addView(left, U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
 
-
-        // Next to the menu, only while a newer beacon build exists: Select opens Settings at the update options.
+        // Right: the update notice, HDMI, Lume's settings
+        LinearLayout right = U.row(this);
+        right.setClipChildren(false);
+        // Only while a newer Lume build exists: Select opens the settings at the update options.
         LinearLayout up = V.pill(this, 34, 12, 14);
         View dot = new View(this);
         dot.setBackground(V.shape(V.accent(), 4, 0));
@@ -570,35 +575,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         up.setVisibility(View.GONE);
         up.setOnClickListener(v -> openMenuTo("updates"));
         updatePill = up;
-        left.addView(up, lp(U.WRAP, V.dp(34), 10, 0, 0, 0));
-        bar.addView(left, U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
-
-        // Centre: clock + weather
-        LinearLayout mid = U.row(this);
-        clock = V.text(this, "", 17, 400, V.TEXT);
-        clock.setLetterSpacing(0.02f);
-        mid.addView(clock);
-        weatherIcon = new Icon(this, Icon.SUN);
-        weatherIcon.setColor(U.alpha(V.TEXT, 0.9f));
-        weatherIcon.setVisibility(View.GONE);
-        mid.addView(weatherIcon, lp(V.dp(14), V.dp(14), 12, 0, 4, 0));
-        weatherText = V.text(this, "", 14, 400, U.alpha(V.TEXT, 0.9f));
-        mid.addView(weatherText);
-        bar.addView(mid, U.flp(U.WRAP, U.WRAP, Gravity.CENTER));
-
-        // Right: HDMI, Wi-Fi, projector settings
-        LinearLayout right = U.row(this);
-        right.setClipChildren(false);
-        // The active Nuvio profile's picture; Select lists the profiles to switch to. Hidden until a Nuvio app
-        // offers its profiles to launchers (Nuvio Beacon does; official Nuvio doesn't yet).
-        // Nuvio profile button removed: on classic Nuvio there are no launcher profiles.
-        right.addView(roundButton(Icon.HDMI, "HDMI", v -> openHdmi()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        wifiIcon = new Icon(this, Icon.WIFI);
-        View wifi = V.iconButton(this, wifiIcon, t(R.string.wifi));
-        wifi.setOnClickListener(v -> openSetting(Settings.ACTION_WIFI_SETTINGS));
-        right.addView(wifi, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        right.addView(roundButton(Icon.GEAR, t(R.string.projector_settings), v -> openProjectorSettings()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
+        right.addView(up, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
+        hdmiBtn = roundButton(Icon.HDMI, "HDMI", v -> openHdmi());
+        right.addView(hdmiBtn, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
+        settingsBtn = roundButton(Icon.GEAR, t(R.string.menu_customise), v -> { if (menuOpen) closeMenu(); else showMenu(); });
+        right.addView(settingsBtn, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         bar.addView(right, U.flp(U.WRAP, U.WRAP, Gravity.END | Gravity.CENTER_VERTICAL));
+        // Left/Right stop at the ends of these buttons instead of dropping to a tile below
+        for (int i = 0; i < right.getChildCount(); i++) right.getChildAt(i).setId(View.generateViewId());
+        stopAtEdges(right);
+        hdmiBtn.setNextFocusLeftId(hdmiBtn.getId());   // until the update notice shows (refreshUpdatePill)
     }
 
 
@@ -751,7 +737,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void paintProfileButton(NuvioProfiles.Profile p) {
         if (profileBtn == null) return;
         if (p == null) {
-            if (profileBtn.hasFocus() && menuPill != null) menuPill.requestFocus();
+            if (profileBtn.hasFocus() && settingsBtn != null) settingsBtn.requestFocus();
             profileBtn.setVisibility(View.GONE);
             return;
         }
@@ -950,7 +936,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // ------------------------------------------------------------------ beacon menu (Veil-style dropdown)
 
     private LinearLayout menuPanel;
-    private View menuPill, updatePill;
+    private View settingsBtn, hdmiBtn, updatePill;
     private boolean menuOpen, reopenMenu;
 
     private void showMenu() { showMenu(false); }
@@ -977,9 +963,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (V.surface != 0) sv.setElevation(V.dpf(10));
         sv.setClipToOutline(true);
         int top = V.dp(26 + (EDGE - 48) / 2 + 34 + 8);
-        FrameLayout.LayoutParams lp = U.flp(V.dp(330), U.WRAP, Gravity.TOP | Gravity.START);
+        FrameLayout.LayoutParams lp = U.flp(V.dp(330), U.WRAP, Gravity.TOP | Gravity.END);   // under the gear that opens it
         lp.topMargin = top;
-        lp.leftMargin = V.dp(EDGE);
+        lp.rightMargin = V.dp(EDGE);
         int maxH = getResources().getDisplayMetrics().heightPixels - top - V.dp(24);
         ui.addView(sv, lp);
         menuHost = sv;
@@ -1116,6 +1102,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return r != null && r.activityInfo != null && getPackageName().equals(r.activityInfo.packageName);
     }
 
+    /** Lume answers the Home button: as the home app itself, or on Google TV (which keeps that role) through the Home button service. */
+    private boolean lumeIsHome() {
+        if (beaconIsHome()) return true;
+        String on = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        return on != null && on.contains(getPackageName() + "/");
+    }
+
     private int hiddenCount() {
         int n = 0;
         for (java.util.Map.Entry<String, ?> e : prefs.getAll().entrySet()) if (e.getKey().startsWith("hide_")) n++;
@@ -1149,7 +1142,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void switchHomeScreen() {
-        if (beaconIsHome()) {
+        if (lumeIsHome()) {
             confirmRun(t(R.string.to_google_title), t(R.string.to_google_msg),
                     "pm enable " + TVLAUNCHER
                             + "; cmd package set-home-activity " + TVLAUNCHER + "/.MainActivity"
@@ -1239,8 +1232,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             String hay = (a.pkg + " " + a.label).toLowerCase(Locale.ROOT);
             if (!hay.contains("nuvio") || !seen.add(a.pkg)) continue;
             final String pkg = a.pkg;
-            // The fork is called Nuvio Beacon (older builds were labelled just "Nuvio").
-            String label = U.NUVIO_BEACON.equals(pkg) ? "Nuvio Beacon" : a.label;
+            // The launcher fork is labelled plain "Nuvio" too: tell the two apart.
+            String label = U.NUVIO_BEACON.equals(pkg) ? "Nuvio (launcher build)" : a.label;
             sh.add((pkg.equals(cur) ? "\u2713 " : "") + label, Icon.NUVIO, () -> setNuvioApp(pkg));
         }
         sh.add(t(R.string.another_app), Icon.APPS, this::pickAnyApp);
@@ -1353,7 +1346,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** A changelog row: title, date and summary; Select opens it to list the main changes (and a picture). */
     private View changelogEntry(final Changelog.Entry e) {
         final LinearLayout box = U.col(this);
-        final LinearLayout head = menuButton(Icon.BEACON, e.title, e.date + "  \u00b7  " + e.summary, () -> {});
+        final LinearLayout head = menuButton(Icon.LUME, e.title, e.date + "  \u00b7  " + e.summary, () -> {});
         View sp = new View(this);
         head.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
         final Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
@@ -1429,10 +1422,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (menuPanel != null) menuPanel.post(this::fitMenu);
     }
 
-    private View hubRow(int icon, String title, String sub, Runnable r) {
+    private LinearLayout hubRow(int icon, String title, String sub, Runnable r) {
         LinearLayout row = menuButton(icon, title, sub, r);
-        View sp = new View(this);
-        row.addView(sp, new LinearLayout.LayoutParams(0, 1, 1f));
+        // The words take the space up to the arrow, one line each, so a long description can't push the arrow out.
+        LinearLayout tx = (LinearLayout) row.getChildAt(1);
+        LinearLayout.LayoutParams tp = (LinearLayout.LayoutParams) tx.getLayoutParams();
+        tp.width = 0;
+        tp.weight = 1f;
+        tp.rightMargin = V.dp(8);
+        for (int i = 0; i < tx.getChildCount(); i++) {
+            TextView line = (TextView) tx.getChildAt(i);
+            line.setSingleLine(true);
+            line.setEllipsize(TextUtils.TruncateAt.END);
+        }
         row.addView(new Icon(this, Icon.RIGHT), new LinearLayout.LayoutParams(V.dp(14), V.dp(14)));
         V.tint(row, V.TEXT);
         return row;
@@ -1454,13 +1456,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (page == null) {
             int mins = prefs.getInt(U.P_AMBIENT_MIN, 3);
             String city = prefs.getString("wx_city", "");
-            menuFirst = hubRow(Icon.SLIDERS, t(R.string.page_look), t(R.string.hub_look_sub), () -> openMenuPage("look"));
-            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.MOON, t(R.string.page_screensaver), t(R.string.hub_ss_sub, mins == 0 ? t(R.string.off) : t(R.string.after_min, mins)), () -> openMenuPage("screensaver")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.SUN, t(R.string.page_weather), t(prefs.getBoolean("weather", true) ? R.string.wx_shown : R.string.wx_hidden) + " \u00b7 " + (TextUtils.isEmpty(city) ? t(R.string.wx_auto_loc) : city), () -> openMenuPage("weather")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.GEAR, t(R.string.page_system), t(R.string.hub_system_sub), () -> openMenuPage("system")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(hubRow(Icon.CHECK, t(R.string.page_updates), t(Updater.pending(this) ? R.string.hub_updates_pending : R.string.hub_updates_sub), () -> openMenuPage("updates")), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-            menuPanel.addView(V.dim(V.text(this, "lume " + versionName() + "  \u00b7  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
+            // Seven rows, a touch shorter than on the other pages so they and the version line fit without scrolling.
+            final int h = V.dp(42);
+            menuFirst = hubRow(Icon.OPEN, t(R.string.open_sys), t(R.string.open_sys_sub), () -> { closeMenu(); openSystemSettings(); });
+            menuPanel.addView(menuFirst, lp(U.MATCH, h, 0, 0, 0, 5));
+            menuPanel.addView(hubRow(Icon.SLIDERS, t(R.string.page_look), t(R.string.hub_look_sub), () -> openMenuPage("look")), lp(U.MATCH, h, 0, 0, 0, 5));
+            menuPanel.addView(hubRow(Icon.MOON, t(R.string.page_screensaver), t(R.string.hub_ss_sub, mins == 0 ? t(R.string.off) : t(R.string.after_min, mins)), () -> openMenuPage("screensaver")), lp(U.MATCH, h, 0, 0, 0, 5));
+            menuPanel.addView(hubRow(Icon.SUN, t(R.string.page_weather), t(prefs.getBoolean("weather", true) ? R.string.wx_shown : R.string.wx_hidden) + " \u00b7 " + (TextUtils.isEmpty(city) ? t(R.string.wx_auto_loc) : city), () -> openMenuPage("weather")), lp(U.MATCH, h, 0, 0, 0, 5));
+            menuPanel.addView(hubRow(Icon.GEAR, t(R.string.page_system), t(R.string.hub_system_sub), () -> openMenuPage("system")), lp(U.MATCH, h, 0, 0, 0, 5));
+            LinearLayout wifi = hubRow(Icon.WIFI, t(R.string.wifi), t(R.string.wifi_sub), () -> { closeMenu(); openSetting(Settings.ACTION_WIFI_SETTINGS); });
+            menuPanel.addView(wifi, lp(U.MATCH, h, 0, 0, 0, 5));
+            wifiIcon = (Icon) ((ViewGroup) wifi.getChildAt(0)).getChildAt(0);
+            updateNetwork();
+            menuPanel.addView(hubRow(Icon.CHECK, t(R.string.page_updates), t(Updater.pending(this) ? R.string.hub_updates_pending : R.string.hub_updates_sub), () -> openMenuPage("updates")), lp(U.MATCH, h, 0, 0, 0, 8));
+            menuPanel.addView(V.dim(V.text(this, "lume " + versionName() + "  \u00b7  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 0));
             return;
         }
 
@@ -1514,7 +1523,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(toggleButton(Icon.EYE, t(R.string.hide_svc_row), "svc_off", false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(hubRow(Icon.PLAY, t(R.string.page_cwapps), t(R.string.cwapps_sub), () -> openMenuPage("cwapps")), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.LIGHTHOUSE, t(R.string.home_screen), () -> beaconIsHome() ? "Lume" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(valueRow(Icon.G_FAMILY, t(R.string.home_screen), () -> lumeIsHome() ? "Lume" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(valueRow(Icon.APPS, t(R.string.show_hidden), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
                 android.content.SharedPreferences.Editor e = prefs.edit();
@@ -1552,23 +1561,38 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 U.MAIN.postDelayed(this::editWeatherCity, 250);
             }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("cwapps".equals(page)) {
-            java.util.LinkedHashMap<String, String> apps = new java.util.LinkedHashMap<>();
+            // Apps with something in progress first, then every other streaming app on this TV, so each one can be
+            // switched on or off before anything has been watched in it.
+            java.util.LinkedHashMap<String, String> list = new java.util.LinkedHashMap<>();
             if (nuvio != null) for (Nuvio.Item it : nuvio.continueWatching) {
-                if (it.pkg == null || apps.containsKey(it.pkg)) continue;
+                if (it.pkg == null || list.containsKey(it.pkg)) continue;
                 String lbl = appLabel(it.pkg);
-                apps.put(it.pkg, lbl != null ? lbl : it.pkg);
+                list.put(it.pkg, lbl != null ? lbl : it.pkg);
             }
-            if (apps.isEmpty()) {
+            for (Apps.App a : apps) if (Apps.streams(a) && !list.containsKey(a.pkg)) list.put(a.pkg, a.label);
+            list.remove(NuvioBeaconInstaller.LIVE_TV.pkg);   // live TV never goes in the row (Nuvio.isLive), so there's nothing to choose
+            if (list.isEmpty()) {
                 menuFirst = menuButton(Icon.INFO, t(R.string.page_cwapps), t(R.string.cwapps_empty), () -> {});
                 menuPanel.addView(menuFirst, lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             } else {
                 menuPanel.addView(menuLabel(t(R.string.cwapps_hint)));
                 boolean firstApp = true;
-                for (java.util.Map.Entry<String, String> e : apps.entrySet()) {
-                    View row = toggleButton(Icon.PLAY, e.getValue(), "cwshow_" + e.getKey(), true);
+                for (java.util.Map.Entry<String, String> e : list.entrySet()) {
+                    LinearLayout row = toggleButton(Icon.PLAY, e.getValue(), "cwshow_" + e.getKey(), true);
+                    Apps.App a = Apps.find(apps, e.getKey());
+                    if (a != null && a.icon != null) {   // the app's own icon in place of the play mark
+                        ViewGroup tile = (ViewGroup) row.getChildAt(0);
+                        tile.removeAllViews();
+                        V.round(tile, 9);
+                        ImageView ic = V.image(this, ImageView.ScaleType.CENTER_CROP);
+                        ic.setImageDrawable(a.icon);
+                        tile.addView(ic, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+                    }
                     if (firstApp) { menuFirst = row; firstApp = false; }
                     menuPanel.addView(row, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
                 }
+                TextView note = V.dim(V.text(this, t(R.string.cwapps_note), 9.5f, 500, V.TEXT), 0.6f);
+                menuPanel.addView(note, lp(U.MATCH, U.WRAP, 4, 2, 4, 12));
             }
         }
         menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back), null, () -> openMenuPage(null)), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
@@ -1593,7 +1617,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (scrim != null) scrim.animate().alpha(0f).setDuration(160).start();
         if (host != null) host.animate().alpha(0f).translationY(-V.dpf(8)).setDuration(160).withEndAction(() -> ui.removeView(host)).start();
-        if (menuPill != null) menuPill.requestFocus();
+        if (settingsBtn != null) settingsBtn.requestFocus();
     }
 
     private void editWeatherCity() {
@@ -1678,7 +1702,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         row.addView(tile, new LinearLayout.LayoutParams(V.dp(28), V.dp(28)));
         LinearLayout tx = U.col(this);
         tx.addView(V.text(this, title, 12, 700, V.TEXT));
-        if (sub != null) tx.addView(V.dim(V.text(this, sub, 9, 500, V.TEXT), 0.6f));
+        // MATCH like the title above it: with WRAP here the column would only be as wide as the description
+        if (sub != null) tx.addView(V.dim(V.text(this, sub, 9, 500, V.TEXT), 0.6f), lp(U.MATCH, U.WRAP, 0, 2, 0, 0));
         row.addView(tx, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
         V.tint(row, V.TEXT);
         // same focus look as Home: accent glow, or the solid fill when "Focus style" is set to Fill
@@ -1688,7 +1713,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return row;
     }
 
-    private View toggleButton(int icon, String title, String key, boolean def) {
+    private LinearLayout toggleButton(int icon, String title, String key, boolean def) {
         final LinearLayout row = menuButton(icon, title, null, () -> {});
         final TextView state = V.text(this, "", 10, 800, V.TEXT);
         final Runnable paint = () -> state.setText(t(prefs.getBoolean(key, def) ? R.string.on_caps : R.string.off_caps));
@@ -1715,7 +1740,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Continue watching look: Pills, Circles (progress rings) or Cards (posters). Left/Right change it; the stored values are unchanged. */
     private View cwStyleToggle() {
-        return cycleRow(Icon.BEACON, t(R.string.cw), styleNames(), this::cwStyle, i -> {
+        return cycleRow(Icon.PLAY, t(R.string.cw), styleNames(), this::cwStyle, i -> {
             prefs.edit().putInt("cw_style", i).apply();
             cwSig = "";
             fillContinue();
@@ -1732,6 +1757,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return pkg == null || prefs.getBoolean("cwshow_" + pkg, true);
     }
 
+    /** The most titles in the Continue watching row, all apps together. */
+    private static final int CW_MAX = 20;
+
     private String[] sizeNames() { return new String[] {t(R.string.size_small), t(R.string.size_regular), t(R.string.size_large)}; }
 
     /** Small / Regular / Large for the Continue watching cards. Left/Right change it. */
@@ -1745,7 +1773,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Pill and button surface: frosted glass, smoke or slate (the last two have no borders). Left/Right change it. */
     private View surfaceToggle() {
-        return cycleRow(Icon.BEACON, t(R.string.surface), new String[] {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_slate)},
+        return cycleRow(Icon.WALL, t(R.string.surface), new String[] {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_slate)},
                 () -> prefs.getInt("surface", 0),
                 i -> prefs.edit().putInt("surface", i).apply(), true);
     }
@@ -1864,7 +1892,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Focus look on the home screen: accent glow (new) or the original solid fill. Left/Right change it. */
     private View focusStyleToggle() {
-        return cycleRow(Icon.BEACON, t(R.string.focus_style), new String[] {t(R.string.focus_glow), t(R.string.focus_fill)},
+        return cycleRow(Icon.G_ANIMATION, t(R.string.focus_style), new String[] {t(R.string.focus_glow), t(R.string.focus_fill)},
                 () -> prefs.getBoolean("focus_glow", true) ? 0 : 1,
                 i -> prefs.edit().putBoolean("focus_glow", i == 0).apply(), true);
     }
@@ -2324,7 +2352,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ViewGroup.LayoutParams lpl = heroLogo.getLayoutParams();
         if (lpl instanceof LinearLayout.LayoutParams) ((LinearLayout.LayoutParams) lpl).topMargin = cw ? 0 : V.dp(8);
         if (cw) {
-            // Fit into the box between the beacon menu and the Continue watching heading, kept in proportion.
+            // Fit into the box between the clock and the Continue watching heading, kept in proportion.
             // Never wider than about 36% of the screen, measured from the left edge (10% smaller than before).
             float maxW = getResources().getDisplayMetrics().widthPixels * 0.36f;
             float maxH = V.dp(151);
@@ -2351,14 +2379,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /**
-     * Continue watching artwork is centred (by measurement) between the bottom of the beacon menu button and the top of
+     * Continue watching artwork is centred (by measurement) between the bottom of the clock and the top of
      * the "Continue watching" heading, whatever size the hero area ends up. Everything else stays where it was.
      */
     private void centerHeroLogo(final boolean cw) {
         heroLogo.setTranslationY(0);
         heroLogo.setScaleX(1f);
         heroLogo.setScaleY(1f);
-        if (!cw || menuPill == null || cwBlock == null) { heroLogo.setAlpha(1f); return; }
+        if (!cw || clockRow == null || cwBlock == null) { heroLogo.setAlpha(1f); return; }
         final android.view.ViewTreeObserver vto = heroLogo.getViewTreeObserver();
         vto.addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
@@ -2366,10 +2394,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (o.isAlive()) o.removeOnPreDrawListener(this);
                 if (!heroCw || heroLogo.getHeight() <= 0) { heroLogo.setAlpha(1f); return true; }
                 int[] a = new int[2], b = new int[2], c = new int[2];
-                menuPill.getLocationInWindow(a);
+                clockRow.getLocationInWindow(a);
                 cwBlock.getLocationInWindow(b);
                 heroLogo.getLocationInWindow(c);
-                float top = a[1] + menuPill.getHeight();
+                float top = a[1] + clockRow.getHeight();
                 float bottom = b[1] - cwBlock.getTranslationY();
                 // Shrink it (from its left edge) if it's taller than the gap, keeping space above and below.
                 float room = (bottom - top) - 2 * V.dp(12);
@@ -2687,7 +2715,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             pendingFocusMenu = false;
             View target = null;
             for (int i = 0; want != null && i < appsRow.getChildCount(); i++) if (want.equals(appsRow.getChildAt(i).getTag())) target = appsRow.getChildAt(i);
-            if (target == null && menuPill != null) target = menuPill;
+            if (target == null && settingsBtn != null) target = settingsBtn;
             if (target != null) {
                 final View tv = target;
                 tv.post(() -> tv.requestFocus());
@@ -2723,8 +2751,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (dir > 0 && topBar != null && inTopBar(f)) {
             // Down from the top bar goes back to the row we came from, at the place we left it
             int li = lastRowIdx;
-            if (li < 0 || rows[li] == null || rows[li].getChildCount() == 0 || memIdx(li) < 0) return false;
-            View t = rows[li].getChildAt(Math.min(memIdx(li), rows[li].getChildCount() - 1));
+            // Not been in a row yet, or that row has emptied: the first one with something in it. (The buttons sit at the
+            // far right, so the nearest tile below them would be a row's last one.)
+            if (li >= 0 && (rows[li] == null || rows[li].getChildCount() == 0)) li = -1;
+            for (int i = 0; li < 0 && i < rows.length; i++) if (rows[i] != null && rows[i].getChildCount() > 0) li = i;
+            if (li < 0) return false;
+            View t = rows[li].getChildAt(Math.max(0, Math.min(memIdx(li), rows[li].getChildCount() - 1)));
             if (t == null) return false;
             t.requestFocus();
             return true;
@@ -2737,7 +2769,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (dir < 0) {
             boolean rowAbove = false;
             for (int to = from - 1; to >= 0; to--) if (rows[to] != null && rows[to].getChildCount() > 0) rowAbove = true;
-            if (!rowAbove) lastRowIdx = from; // Up from the first row heads to the top bar
+            if (!rowAbove) {   // Up from the first row heads to the top bar: straight to the settings gear
+                lastRowIdx = from;
+                if (settingsBtn == null) return false;
+                settingsBtn.requestFocus();
+                return true;
+            }
         }
         for (int to = from + dir; to >= 0 && to < rows.length; to += dir) {
             LinearLayout r = rows[to];
@@ -2811,7 +2848,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void fillContinue() {
         cwRow.removeAllViews();
         cwItems.clear();
-        if (nuvio != null) for (Nuvio.Item it : nuvio.continueWatching) { if (cwAppShown(it.pkg) && cwItems.size() < 12) cwItems.add(it); }
+        if (nuvio != null) for (Nuvio.Item it : nuvio.continueWatching) { if (cwAppShown(it.pkg) && cwItems.size() < CW_MAX) cwItems.add(it); }
         cwBlock.setVisibility(cwItems.isEmpty() ? View.GONE : View.VISIBLE);
         int queued = 0;
         for (int i = 0; i < cwItems.size(); i++) {
@@ -3587,6 +3624,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         java.util.Set<String> now = new java.util.HashSet<>();
         int n = 0;
         for (Nuvio.Item it : r.continueWatching) {
+            if (!it.isNuvio()) continue;   // other apps share the row: only Nuvio's own titles say anything about its profile
             if (n++ >= 12) break;
             if (it.title != null) now.add(it.title);
         }
@@ -3652,7 +3690,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sheet.setGravity(Gravity.CENTER_VERTICAL);
         sheet.setPadding(V.dp(14), 0, V.dp(18), 0);
         sheet.setBackground(V.shape(V.GLASS, 25, V.LINE));
-        Icon ic = new Icon(this, Icon.BEACON);
+        Icon ic = new Icon(this, Icon.LUME);
         ic.setColor(V.accent());
         sheet.addView(ic, new LinearLayout.LayoutParams(V.dp(13), V.dp(13)));
         TextView tv = V.text(this, text, 12f, 600, V.TEXT);
@@ -3920,23 +3958,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!Apps.start(this, new Intent(action))) Apps.start(this, new Intent(Settings.ACTION_SETTINGS));
     }
 
-    private void openProjectorSettings() {
+    /** The device's own settings (Open System Settings, the first row of Lume's menu). */
+    private void openSystemSettings() {
         Intent i = new Intent(Intent.ACTION_MAIN);
         i.setComponent(new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings"));
         if (!Apps.start(this, i)) openSetting(Settings.ACTION_SETTINGS);
     }
 
     private void openHdmi() {
-        Intent i = new Intent(Intent.ACTION_MAIN);
+        boolean any = false;
         try {
             TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
             if (tim != null) for (TvInputInfo info : tim.getTvInputList()) {
                 if (info.isPassthroughInput() && info.getType() == TvInputInfo.TYPE_HDMI) {
+                    any = true;
                     if (Apps.start(this, new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(info.getId())))) return;
                 }
             }
         } catch (Throwable ignored) {}
-        Toast.makeText(this, t(R.string.hdmi_failed), Toast.LENGTH_SHORT).show();
+        // A streaming box or stick has no inputs of its own: only the TV it's plugged into can switch
+        Toast.makeText(this, t(any ? R.string.hdmi_failed : R.string.hdmi_none), Toast.LENGTH_LONG).show();
     }
 
     /**
