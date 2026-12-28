@@ -17,6 +17,15 @@
     <string name="all_sources">All sources</string>
     <string name="android_system">Android system</string>
     <string name="another_app">Another app…</string>
+    <string name="antenna">Antenna</string>
+    <string name="antenna_blocked">The TV\'s parental controls block this program</string>
+    <string name="antenna_failed">The TV\'s tuner isn\'t answering. Hold OK to open this channel in the TV\'s own app</string>
+    <string name="antenna_no_signal">No signal on this channel right now</string>
+    <string name="antenna_none">No antenna channels yet</string>
+    <string name="antenna_permission">Lume needs permission to read the TV\'s channel list. Press OK to allow it</string>
+    <string name="antenna_scan">📡  Scan for channels</string>
+    <string name="antenna_scan_hint">Plug the antenna into the TV, then press OK to scan for channels</string>
+    <string name="antenna_tv_app">◆  Open in the TV\'s own app</string>
     <string name="app_info">App info</string>
     <string name="apps_back">All apps are back on Home</string>
     <string name="art_every">Artwork changes every</string>

@@ -6,6 +6,7 @@
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.live_tv" android:required="false" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -26,6 +27,9 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
+        </intent>
+        <intent>
+            <action android:name="android.media.tv.TvInputService" />
         </intent>
         <package android:name="com.nuvio.tv" />
         <package android:name="com.nuvio.app" />

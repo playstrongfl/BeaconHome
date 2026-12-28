@@ -1,0 +1,74 @@
+# Which schedule of epg.pw belongs to which antenna channel, for a TV that keeps the stations' own listings to itself.
+# One line each: the name of the schedule there and, after "=", what the stations call that channel.
+# Capitals, spaces and signs don't matter. With a channel number in front ("18.12 ABC") a name counts for that number only.
+
+# Stations of Miami and West Palm Beach, found by their call sign
+WPBT-DT
+WFOR-DT
+WTVJ-DT
+WSVN-DT
+WSVN-DT2 = 7.2 ABC, 18.12 ABC, ABC18.1
+WPLG-DT
+WURH-CD = WPBTHC
+WLRN-DT
+WSBS-DT = 22.3 Test
+WLTV-DT
+WBFS-DT
+WPXM-DT
+WBEH-CD
+WSFL-DT
+WXEL-DT
+WHFT-DT = TBN HD
+WSCV-DT = WSCV-PB
+WBEC-DT
+WAMI-DT
+WPTV-DT
+WPEC-DT
+WPBF-DT
+WFLX-DT
+WTVX-DT
+
+# Networks, which show the same thing at the same moment on every station
+Create
+PBS KIDS HD = Kids, Kids360, PBS Kids
+WORLD Channel = PBSWRLD, World
+Start TV Network = StartTV, WFORTV2
+Dabl = WFORTV3
+Catchy Comedy = Catchy, WFORTV5
+COZI TV = Cozi
+American Crimes = AMCRIME
+Oxygen True Crime HD = Oxygen
+365BLK = The365
+Defy TV = Defy
+Estrella TV = ESTRELA, ESTRELL, Estrella
+ESTRELLA NEWS = E-NEWS
+Jewelry Television = JTV
+Shop LC
+Me TV Network = MeTV
+MeTV Plus = MeTV+
+MeTV Toons = Toons, WBFSTV7
+Heroes and Icons Network SD = H & I, Heroes
+ROAR TV = ROAR, TBD, WBFSTV6
+SonLife Broadcasting Network HD = SBN-TV, SBN, SonLife
+MovieSphere Gold = MVSGLD, MSGold
+Movies! = WBFSTV2
+CHARGE! = WBFSTV3
+Comet = WBFSTV4
+Story = Story Television, WBFSTV5
+ION Television HD = ION, ION TV
+Bounce TV = Bounce
+Grit
+Laff
+Busted TV = Busted
+HSN Home Shopping Network HD = HSN
+ION Mystery = Mystery
+Court TV
+Antenna TV = AntTV
+QVC HD = QVC
+TBN Inspire = Inspire
+Positiv TV = Positiv
+Great Entertainment Television = GREAT, getTV
+Quest
+Rewind TV = Rewind
+The Nest = Nest
+Scripps News

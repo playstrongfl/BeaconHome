@@ -26,6 +26,13 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("Antenna channels", "Dec 28", "Your TV's own channels in the Live TV guide", null,
+                    Icon.HDMI, "On a TV with a tuner, open the country list at the top of the guide and pick Antenna",
+                    Icon.PLAY, "The channels play inside the guide, under the numbers the stations use",
+                    Icon.INFO, "What's on comes from the stations. If your TV keeps that to itself, it comes from epg.pw, for Miami's stations and the national networks",
+                    Icon.CHECK, "Nothing listed yet? Press OK there to run the TV's own channel scan",
+                    Icon.GLOBE, "Internet channels show what's on again: their listings had stopped updating on Dec 21",
+                    Icon.PIN, "Favourites now keep their own copy on the TV, so an update or a channel list that can't be reached no longer empties them"),
             new Entry("Switch inputs on a Roku TV", "Dec 26", "The HDMI button now works on streaming boxes", null,
                     Icon.HDMI, "On a box plugged into a Roku TV, the HDMI button lists the TV's inputs and switches to the one you pick",
                     Icon.WIFI, "It works over your home network, so the box and the TV need to be on the same one",

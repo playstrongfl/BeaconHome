@@ -2362,10 +2362,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             heroLogo.setMaxHeight(V.dp(151));
             heroLogo.setMaxWidth(Integer.MAX_VALUE);
         } else {
-            // streaming services and everything else: the original size
+            // streaming services and everything else: the original size, or less when the small label above it would touch the clock
             lpl.width = U.WRAP;
             lpl.height = U.WRAP;
-            heroLogo.setMaxHeight(V.dp(78));
+            heroLogo.setMaxHeight(Math.min(V.dp(78), roomForLogo()));
             heroLogo.setMaxWidth(V.dp(420));
         }
         heroLogo.setLayoutParams(lpl);
@@ -2376,6 +2376,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroLogo.setVisibility(View.VISIBLE);
         heroTitle.setVisibility(View.GONE);
         centerHeroLogo(cw);
+    }
+
+    /** How tall a logo can be with its label still clear of the clock; the hero's text stands on the bottom of its box. */
+    private int roomForLogo() {
+        if (heroLabel.getVisibility() != View.VISIBLE || clockRow == null || clockRow.getHeight() == 0 || hero.getHeight() == 0) return Integer.MAX_VALUE;
+        int[] a = new int[2], b = new int[2];
+        clockRow.getLocationInWindow(a);
+        hero.getLocationInWindow(b);
+        int room = b[1] + hero.getHeight() - (a[1] + clockRow.getHeight()) - heroLabel.getLineHeight() - V.dp(8);
+        if (heroLine.getVisibility() == View.VISIBLE) room -= heroLine.getLineHeight() + V.dp(8);
+        return Math.max(V.dp(40), room - V.dp(4));
     }
 
     /**

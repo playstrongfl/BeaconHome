@@ -17,6 +17,15 @@
     <string name="all_sources">Todas las fuentes</string>
     <string name="android_system">Sistema Android</string>
     <string name="another_app">Otra app…</string>
+    <string name="antenna">Antena</string>
+    <string name="antenna_blocked">El control parental de la TV bloquea este programa</string>
+    <string name="antenna_failed">El sintonizador de la TV no responde. Mantén pulsado OK para abrir este canal en la app de la TV</string>
+    <string name="antenna_no_signal">Este canal no tiene señal ahora mismo</string>
+    <string name="antenna_none">Aún no hay canales de antena</string>
+    <string name="antenna_permission">Lume necesita permiso para leer la lista de canales de la TV. Pulsa OK para darlo</string>
+    <string name="antenna_scan">📡  Buscar canales</string>
+    <string name="antenna_scan_hint">Conecta la antena a la TV y pulsa OK para buscar canales</string>
+    <string name="antenna_tv_app">◆  Abrir en la app de la TV</string>
     <string name="app_info">Información de la app</string>
     <string name="apps_back">Todas las apps vuelven a estar en Inicio</string>
     <string name="art_every">Las imágenes cambian cada</string>

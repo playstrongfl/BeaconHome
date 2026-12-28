@@ -59,6 +59,7 @@ beacon updates itself from this repo's Releases:
 
 **Live TV guide**
 - Big live preview, filters for country, category, language and source, favourites, a see-through guide while watching, and "Open in Nuvio". It picks the sharpest version of each stream. Needs the Live TV addon below, or install the stand-alone **Live TV** app from *Updates & downloads*.
+- On a TV with its own tuner, pick **Antenna** in the country list to watch the TV's antenna channels in the same guide, with the listings the stations send. If the TV keeps those to itself (Sony does), they come from the free [epg.pw](https://epg.pw) instead: [antenna-listings.txt](launcher/assets/antenna-listings.txt) says which schedule belongs to which channel (Miami's stations and the national networks so far).
 
 **Screensaver**
 - A drifting-artwork screen used both for Home's idle mode and as the real Android TV screensaver. It shuffles Continue watching, Nuvio's rows and titles from your streaming services, and press OK on any title to open its details in Nuvio and play it. See *Using the screensaver* below.

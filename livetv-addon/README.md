@@ -23,6 +23,6 @@ The channel and guide data is rebuilt by GitHub Actions in [jyotiprakash101/nuvi
 
 Using Wrangler instead: `npx wrangler deploy` in this folder (uses `wrangler.toml`, `worker/src/index.js`).
 
-Want your own data too (different sources, your own schedule)? Fork `nuvio-livetv`, let its Action run, and change the two `raw.githubusercontent.com/.../nuvio-livetv/data/` lines in `worker-bundle.js` (and `GuideActivity.RAW` in the launcher) to your fork.
+Want your own data too (different sources, your own schedule)? Fork `nuvio-livetv`, let its Action run, and change the two `raw.githubusercontent.com/.../nuvio-livetv/data/` lines in `worker-bundle.js` (and add it to `GuideActivity.PAGES` in the launcher) to your fork.
 
 The addon hosts no video. Streams are public links listed by the projects above.

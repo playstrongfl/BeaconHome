@@ -13,7 +13,11 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.media.tv.TvContentRating;
+import android.media.tv.TvInputManager;
+import android.media.tv.TvView;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextPaint;
@@ -24,6 +28,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.accessibility.CaptioningManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -39,6 +44,7 @@ import java.io.FileOutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,12 +59,13 @@ import java.util.Set;
 /**
  * Full-screen TV guide for the Nuvio Live TV addon: a TiviMate-style grid (channels down the side,
  * time across), a live preview, full-screen playback with channel zapping and a see-through guide,
- * and a jump back to the channel's page in Nuvio. Opened from Nuvio's "TV GUIDE" link
+ * and a jump back to the channel's page in Nuvio. A TV with a tuner can also show its own antenna
+ * channels here (see Antenna). Opened from Nuvio's "TV GUIDE" link
  * (beacon://guide?cc=..&ch=..&src=..) or from the Live TV tile on the home screen.
  */
 public class GuideActivity extends Activity {
     private static final String TAG = "BeaconGuide";
-    static final String P_SRC = "guide_src", P_FAV = "guide_fav", P_LAST = "guide_last", P_CAT = "guide_cat", P_LANG = "guide_lang", P_CC = "guide_cc", P_SRC_F = "guide_srcf";
+    static final String P_SRC = "guide_src", P_FAV = "guide_fav", P_LAST = "guide_last", P_CAT = "guide_cat", P_LANG = "guide_lang", P_CC = "guide_cc", P_CC_LAST = "guide_cc_last", P_SRC_F = "guide_srcf";
     /** A pseudo-country that shows your favourites from every country at once. */
     static final String FAV_CC = "favs";
     static final Map<String, String> SOURCES = new LinkedHashMap<>();
@@ -69,7 +76,31 @@ public class GuideActivity extends Activity {
     }
     /** Your Live TV addon link (set during setup); empty until then. */
     static final String DEFAULT_SRC = "";
-    static final String RAW = "https://raw.githubusercontent.com/antgash/nuvio-livetv/data/";
+    /**
+     * Where the internet channels and their schedules come from: copies of one public project, each rebuilt by its
+     * owner through the day. A copy can stop without notice (one stood still from Dec 20, 2026, and its schedules ran
+     * out a day later), so the one rebuilt last is read.
+     */
+    private static final String[] PAGES = {
+            "https://raw.githubusercontent.com/jyotiprakash101/nuvio-livetv/data/",
+            "https://raw.githubusercontent.com/antgash/nuvio-livetv/data/"};
+    private static String page;
+    private static long pageChecked;
+
+    /** The page to read, looked at again every hour. Off the main thread. */
+    private static synchronized String page() {
+        if (page != null && System.currentTimeMillis() - pageChecked < 3600_000L) return page;
+        long newest = 0;
+        for (String p : PAGES) {
+            try {
+                long built = new JSONObject(Http.get(p + "report.json")).optLong("built");
+                if (built > newest) { newest = built; page = p; pageChecked = System.currentTimeMillis(); }
+            } catch (Exception e) {
+                Log.w(TAG, "no answer from " + p + ": " + e);
+            }
+        }
+        return page != null ? page : PAGES[0];
+    }
 
     static String src(Context c) { return U.prefs(c).getString(P_SRC, DEFAULT_SRC); }
 
@@ -85,7 +116,11 @@ public class GuideActivity extends Activity {
         JSONArray streams; boolean guide; int num;
         List<Prog> progs = new ArrayList<>();
         boolean full; // full schedule (with descriptions) loaded
+        // An antenna channel: the TV's tuner, the channel's address there, and the number the station uses ("4.1")
+        String input, no; Uri tv; long row;
+        String listing;   // the name of its schedule on the internet, when the TV has none (see AntennaListings)
         String key() { return cc + ":" + id; }
+        String number() { return no != null && !no.isEmpty() ? no : String.valueOf(num); }
     }
 
     private final List<Ch> all = new ArrayList<>();
@@ -130,7 +165,7 @@ public class GuideActivity extends Activity {
     private final Runnable previewTask = this::previewFocused;
     private final Runnable infoTask = this::loadFullForFocus;
     private final Runnable hideBanner = () -> banner.animate().alpha(0f).setDuration(250).start();
-    private final Runnable tick = new Runnable() { public void run() { clock.setText(fmt(System.currentTimeMillis() / 1000)); grid.invalidate(); updateInfo(); U.MAIN.postDelayed(this, 30000); } };
+    private final Runnable tick = new Runnable() { public void run() { clock.setText(fmt(System.currentTimeMillis() / 1000)); if (schedulesCame()) load(); grid.invalidate(); updateInfo(); U.MAIN.postDelayed(this, 30000); } };
 
     private final SimpleDateFormat HM = new SimpleDateFormat("HH:mm", Locale.getDefault());
     private final SimpleDateFormat DAY = new SimpleDateFormat("EEE d MMM", Locale.getDefault());
@@ -181,13 +216,21 @@ public class GuideActivity extends Activity {
     protected void onStop() {
         super.onStop();
         stopVideo();
+        if (hearing) getContentResolver().unregisterContentObserver(heard);
+        hearing = false;
+        U.MAIN.removeCallbacks(reread);
+        rereading = false;
         if (playing != null) prefs.edit().putString(P_LAST, playing.key()).apply();
     }
+
+    @Override protected void onDestroy() { super.onDestroy(); AntennaListings.forget(); }
 
     @Override
     protected void onRestart() {
         super.onRestart();
         if (mode != GRID) setMode(GRID);
+        // the guide can wait in the background for days: bring what's on up to date (or see what the TV's scan found)
+        if (Antenna.CC.equals(country) || System.currentTimeMillis() - loadedAt > 3600_000L) load();
         schedulePreview(600);
     }
 
@@ -401,16 +444,20 @@ public class GuideActivity extends Activity {
     private File cacheFile(String name) { return new File(getCacheDir(), "guide_" + name + ".json"); }
 
     private void loadFilters() {
-        if (FAV_CC.equals(country)) { cat = "all"; lang = "all"; srcF = "all"; return; }
+        if (FAV_CC.equals(country) || Antenna.CC.equals(country)) { cat = "all"; lang = "all"; srcF = "all"; return; }
         String defLang = "in".equals(country) ? "hin" : ("us".equals(country) || "uk".equals(country) || "ca".equals(country) || "au".equals(country) ? "eng" : "all");
         cat = prefs.getString(P_CAT + "_" + country, "news");
         lang = prefs.getString(P_LANG + "_" + country, defLang);
     }
 
+    private long loadedAt;
+
     private void load() {
         final int token = ++loadToken;
+        loadedAt = System.currentTimeMillis();
         loadMetaIfEmpty();
         if (FAV_CC.equals(country)) { loadFavsAll(token); return; }
+        if (Antenna.CC.equals(country)) { loadAntenna(token); return; }
         final String cc = country;
         U.IO.execute(() -> {
             File fc = cacheFile("c_" + cc), fn = cacheFile("now_" + cc);
@@ -422,8 +469,8 @@ public class GuideActivity extends Activity {
                 }
             } catch (Exception ignored) {}
             try {
-                final String c2 = Http.get(RAW + "c/" + cc + ".json");
-                final String n2 = Http.get(RAW + "now/" + cc + ".json");
+                final String c2 = Http.get(page() + "c/" + cc + ".json");
+                final String n2 = Http.get(page() + "now/" + cc + ".json");
                 write(fc, c2); write(fn, n2);
                 U.MAIN.post(() -> { if (token == loadToken) apply(cc, c2, n2); });
             } catch (Exception e) {
@@ -439,7 +486,7 @@ public class GuideActivity extends Activity {
         U.IO.execute(() -> {
             if (countries.isEmpty()) {
                 try {
-                    JSONObject o = new JSONObject(Http.get(RAW + "countries.json"));
+                    JSONObject o = new JSONObject(Http.get(page() + "countries.json"));
                     final Map<String, String[]> m = new LinkedHashMap<>();
                     List<String> keys = new ArrayList<>();
                     for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) keys.add(it.next());
@@ -453,7 +500,7 @@ public class GuideActivity extends Activity {
             }
             if (catNames.isEmpty()) {
                 try {
-                    JSONObject cats = new JSONObject(Http.get(RAW + "categories.json"));
+                    JSONObject cats = new JSONObject(Http.get(page() + "categories.json"));
                     final Map<String, String> m = new HashMap<>();
                     for (java.util.Iterator<String> it = cats.keys(); it.hasNext(); ) { String k = it.next(); m.put(k, cats.optString(k)); }
                     U.MAIN.post(() -> { catNames.putAll(m); updateChips(); });
@@ -462,57 +509,216 @@ public class GuideActivity extends Activity {
         });
     }
 
-    /** Builds the channel list from favourites across every country they belong to. */
+    /** Builds the channel list from favourites across every country they belong to: at once from what's kept on the TV, then from today's lists. */
     private void loadFavsAll(final int token) {
         final Set<String> wanted = new HashSet<>(favs);
         U.IO.execute(() -> {
-            java.util.LinkedHashSet<String> ccs = new java.util.LinkedHashSet<>();
-            for (String k : wanted) { int i = k.indexOf(':'); if (i > 0) ccs.add(k.substring(0, i)); }
-            final List<Ch> combined = new ArrayList<>();
-            for (String cc : ccs) {
-                try {
-                    File fc = cacheFile("c_" + cc);
-                    String chJson = fc.exists() ? new String(Files.readAllBytes(fc.toPath()), StandardCharsets.UTF_8) : Http.get(RAW + "c/" + cc + ".json");
-                    if (!fc.exists()) write(fc, chJson);
-                    JSONArray a = new JSONArray(chJson);
-                    for (int i = 0; i < a.length(); i++) {
-                        JSONObject o = a.getJSONObject(i);
-                        if (o.optInt("x") == 1) continue;
-                        String id = o.optString("id");
-                        if (!wanted.contains(cc + ":" + id)) continue;
-                        Ch c = new Ch();
-                        c.cc = cc; c.id = id; c.name = clean(o.optString("n")); c.logo = o.optString("l", null);
-                        JSONArray cs = o.optJSONArray("c");
-                        if (cs != null) { c.cats = new String[cs.length()]; for (int k = 0; k < cs.length(); k++) c.cats[k] = cs.optString(k); }
-                        JSONArray la = o.optJSONArray("la");
-                        if (la != null) { c.langs = new String[la.length()]; for (int k = 0; k < la.length(); k++) c.langs[k] = la.optString(k); }
-                        c.streams = o.optJSONArray("s");
-                        JSONArray so = o.optJSONArray("o");
-                        if (so != null) { c.srcs = new String[so.length()]; for (int k = 0; k < so.length(); k++) c.srcs[k] = so.optString(k); }
-                        else c.srcs = new String[] {"iptv"};
-                        c.works = o.optInt("v") == 1;
-                        c.guide = o.optInt("g") == 1;
-                        combined.add(c);
-                    }
-                } catch (Exception ignored) {}
+            final List<Ch> kept = favChannels(wanted, false);
+            U.MAIN.post(() -> showFavs(token, kept, wanted.isEmpty()));
+            if (wanted.isEmpty()) return;
+            final List<Ch> today = favChannels(wanted, true);
+            U.MAIN.post(() -> showFavs(token, today, true));
+        });
+    }
+
+    private void showFavs(int token, List<Ch> list, boolean last) {
+        if (token != loadToken || isFinishing() || (list.isEmpty() && !last)) return;
+        Ch keep = grid.sel();
+        Map<String, Ch> old = new HashMap<>();
+        for (Ch c : all) if (c.full) old.put(c.key(), c);
+        for (Ch c : list) {
+            Ch prev = old.get(c.key());
+            if (prev != null && c.tv == null) { c.progs = prev.progs; c.full = true; }
+        }
+        all.clear(); all.addAll(list);
+        if (playing != null) for (Ch c : all) if (c.key().equals(playing.key())) { playing = c; break; }
+        cat = "all"; lang = "all"; srcF = "all";
+        if (pendingCh == null && keep != null) pendingCh = keep.key();
+        if (pendingCh == null) { pendingCh = prefs.getString(P_LAST, null); softPending = true; }
+        applyGroup();
+        focusPending();
+        if (all.isEmpty()) { iTitle.setText(t(R.string.no_channels)); iMeta.setText(""); iDesc.setText(""); iNext.setText(""); iChan.setText(""); }
+    }
+
+    /** The favourites as the channel lists have them, or from their own copy when a list can't be read or has left one out: a favourite never goes missing. */
+    private List<Ch> favChannels(Set<String> wanted, boolean today) {
+        Map<String, Ch> found = new HashMap<>();
+        Map<String, JSONObject> seen = new HashMap<>();
+        Set<String> ccs = new HashSet<>();
+        for (String k : wanted) { int i = k.indexOf(':'); if (i > 0) ccs.add(k.substring(0, i)); }
+        for (String cc : ccs) {
+            if (Antenna.CC.equals(cc)) {
+                List<Ch> l = Antenna.channels(this);
+                if (today && AntennaListings.due(this, l) && AntennaListings.fetch(this, l)) l = Antenna.channels(this);
+                for (Ch c : l) if (wanted.contains(c.key())) found.put(c.key(), c);
+                continue;
             }
-            Collections.sort(combined, (x, y) -> x.works != y.works ? (x.works ? -1 : 1)
-                    : x.guide != y.guide ? (x.guide ? -1 : 1) : x.name.compareToIgnoreCase(y.name));
-            for (int i = 0; i < combined.size(); i++) combined.get(i).num = i + 1;
+            try {
+                String list = countryFile("c", cc, today), now = countryFile("now", cc, today);
+                if (list == null) continue;
+                JSONArray a = new JSONArray(list);
+                JSONObject on = null;
+                try { if (now != null) on = new JSONObject(now).optJSONObject("p"); } catch (org.json.JSONException ignored) {}   // the channels show without it
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    if (o.optInt("x") == 1 || !wanted.contains(cc + ":" + o.optString("id"))) continue;
+                    Ch c = channel(cc, o);
+                    if (on != null) c.progs = parseProgs(on.optJSONArray(c.id));
+                    found.put(c.key(), c);
+                    seen.put(c.key(), copy(c));
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "favourites from " + cc, e);
+            }
+        }
+        int fromCopy = 0;
+        for (Map.Entry<String, JSONObject> e : FavCopies.all(this).entrySet()) {
+            String k = e.getKey();
+            if (!wanted.contains(k) || found.containsKey(k)) continue;
+            found.put(k, channel(k.substring(0, k.indexOf(':')), e.getValue()));
+            fromCopy++;
+        }
+        FavCopies.keep(this, seen);
+        Log.i(TAG, "favourites " + wanted.size() + ", shown " + found.size() + " (" + fromCopy + " from their own copy)" + (today ? ", today's lists" : ""));
+        List<Ch> l = new ArrayList<>(found.values());
+        Collections.sort(l, (x, y) -> x.works != y.works ? (x.works ? -1 : 1)
+                : x.guide != y.guide ? (x.guide ? -1 : 1) : x.name.compareToIgnoreCase(y.name));
+        for (int i = 0; i < l.size(); i++) l.get(i).num = i + 1;
+        return l;
+    }
+
+    /** A country's channels ("c") or what's on them ("now"): today's from the internet, which is kept for next time, else the last one kept. */
+    private String countryFile(String what, String cc, boolean today) {
+        File f = cacheFile(what + "_" + cc);
+        if (today) {
+            try {
+                String s = Http.get(page() + what + "/" + cc + ".json");
+                if (!s.startsWith("[") && !s.startsWith("{")) throw new Exception("not a list");   // a sign-in page of some Wi-Fi
+                write(f, s);
+                return s;
+            } catch (Exception e) {
+                Log.w(TAG, what + "/" + cc + ": " + e);
+            }
+        }
+        try { return f.exists() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : null; } catch (Exception e) { return null; }
+    }
+
+    /** A channel the way the public list describes it. */
+    private static Ch channel(String cc, JSONObject o) {
+        Ch c = new Ch();
+        c.cc = cc; c.id = o.optString("id"); c.name = clean(o.optString("n")); c.logo = o.optString("l", null);
+        c.cats = strings(o.optJSONArray("c"));
+        c.langs = strings(o.optJSONArray("la"));
+        c.streams = o.optJSONArray("s");
+        JSONArray so = o.optJSONArray("o");
+        c.srcs = so != null ? strings(so) : new String[] {"iptv"};
+        c.works = o.optInt("v") == 1;
+        c.guide = o.optInt("g") == 1;
+        return c;
+    }
+
+    /** The same description back, to keep with a favourite. */
+    private static JSONObject copy(Ch c) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("id", c.id).put("n", c.name).put("l", c.logo).put("s", c.streams)
+                    .put("c", new JSONArray(java.util.Arrays.asList(c.cats))).put("la", new JSONArray(java.util.Arrays.asList(c.langs)))
+                    .put("o", new JSONArray(java.util.Arrays.asList(c.srcs))).put("v", c.works ? 1 : 0).put("g", c.guide ? 1 : 0);
+        } catch (org.json.JSONException ignored) {}
+        return o;
+    }
+
+    private static String[] strings(JSONArray a) {
+        String[] s = new String[a == null ? 0 : a.length()];
+        for (int i = 0; i < s.length; i++) s[i] = a.optString(i);
+        return s;
+    }
+
+    private boolean askedForList, noAntenna, hearing, rereading;
+    private final Runnable reread = () -> { rereading = false; if (Antenna.CC.equals(country) && !isFinishing()) load(); };
+    /** The TV fills in what's on as it hears each station, so the list is read again when that changes. Some TVs report a change every few seconds while a channel plays, so it waits a minute in between. */
+    private final android.database.ContentObserver heard = new android.database.ContentObserver(U.MAIN) {
+        @Override public void onChange(boolean self) {
+            if (rereading) return;
+            rereading = true;
+            U.MAIN.postDelayed(reread, Math.max(4000, loadedAt + 60_000 - System.currentTimeMillis()));
+        }
+    };
+
+    /** Schedules that were on their way when this list was opened have come in since. */
+    private boolean schedulesCame() {
+        if (AntennaListings.arrived() > loadedAt) for (Ch c : all) if (c.listing != null && c.guide && c.progs.isEmpty()) return true;
+        return false;
+    }
+
+    /** The TV's own antenna channels, with what's on. */
+    private void loadAntenna(final int token) {
+        noAntenna = false;
+        if (!Antenna.allowed(this) && !askedForList) {
+            askedForList = true;
+            requestPermissions(new String[] {Antenna.PERMISSION}, 1);   // the answer loads the list
+            return;
+        }
+        if (!hearing) hearing = Antenna.listen(this, heard);
+        U.IO.execute(() -> {
+            final List<Ch> found = Antenna.channels(this);
+            final boolean due = AntennaListings.due(this, found);
             U.MAIN.post(() -> {
-                if (token != loadToken) return;
-                all.clear(); all.addAll(combined);
-                cat = "all"; lang = "all"; srcF = "all";
-                if (pendingCh == null) { pendingCh = prefs.getString(P_LAST, null); softPending = true; }
+                if (token != loadToken || isFinishing()) return;
+                // a channel already listed stays the same one, so the focus and what's playing carry on
+                Map<String, Ch> had = new HashMap<>();
+                for (Ch c : all) had.put(c.key(), c);
+                if (playing != null) had.put(playing.key(), playing);
+                for (int i = 0; i < found.size(); i++) {
+                    Ch f = found.get(i), c = had.get(f.key());
+                    if (c == null) continue;
+                    c.input = f.input; c.tv = f.tv; c.row = f.row; c.name = f.name; c.num = f.num; c.progs = f.progs; c.guide = f.guide; c.listing = f.listing;
+                    found.set(i, c);
+                }
+                if (!found.isEmpty() && found.equals(all)) { showCount(); grid.invalidate(); updateInfo(); return; }
+                all.clear(); all.addAll(found);
+                loadFilters();
+                if (pendingCh == null && grid.sel() == null) { pendingCh = prefs.getString(P_LAST, null); softPending = true; }
                 applyGroup();
                 focusPending();
-                if (all.isEmpty()) { iTitle.setText(t(R.string.no_channels)); iMeta.setText(""); iDesc.setText(""); iNext.setText(""); iChan.setText(""); }
+                noAntenna = all.isEmpty();
+                if (noAntenna) {
+                    stopVideo(); playing = null; status.setText("");
+                    iTitle.setText(t(R.string.antenna_none));
+                    iMeta.setText(t(Antenna.allowed(this) ? R.string.antenna_scan_hint : R.string.antenna_permission));
+                    iDesc.setText(""); iNext.setText(""); iChan.setText(""); iLogo.setImageDrawable(null);
+                    iBar.setVisibility(View.INVISIBLE);
+                }
+            });
+            if (!due) return;
+            final boolean got = AntennaListings.fetch(this, found);
+            U.MAIN.post(() -> {
+                if (isFinishing() || !Antenna.CC.equals(country)) return;
+                if (got) load(); else updateInfo();
             });
         });
     }
 
-    private static void write(File f, String s) {
-        try (FileOutputStream o = new FileOutputStream(f)) { o.write(s.getBytes(StandardCharsets.UTF_8)); } catch (Exception ignored) {}
+    @Override
+    public void onRequestPermissionsResult(int code, String[] names, int[] answers) {
+        super.onRequestPermissionsResult(code, names, answers);
+        if (Antenna.CC.equals(country)) load();
+    }
+
+    private static final Object WRITING = new Object();
+
+    /** Replaces the file in one go, so being cut off halfway (an update stops Lume wherever it is) leaves the old one. */
+    static void write(File f, String s) {
+        synchronized (WRITING) {
+            File part = new File(f.getPath() + ".part");
+            try {
+                try (FileOutputStream o = new FileOutputStream(part)) { o.write(s.getBytes(StandardCharsets.UTF_8)); }
+                Files.move(part.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (Exception e) {
+                Log.w(TAG, "couldn't save " + f.getName(), e);
+                part.delete();
+            }
+        }
     }
 
     private void apply(String cc, String chJson, String nowJson) {
@@ -527,20 +733,8 @@ public class GuideActivity extends Activity {
             List<Ch> list = new ArrayList<>();
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
-                Ch c = new Ch();
                 if (o.optInt("x") == 1) continue; // adult channels stay out
-                c.cc = cc; c.id = o.optString("id"); c.name = clean(o.optString("n"));
-                c.logo = o.optString("l", null);
-                JSONArray cs = o.optJSONArray("c");
-                if (cs != null) { c.cats = new String[cs.length()]; for (int k = 0; k < cs.length(); k++) c.cats[k] = cs.optString(k); }
-                JSONArray la = o.optJSONArray("la");
-                if (la != null) { c.langs = new String[la.length()]; for (int k = 0; k < la.length(); k++) c.langs[k] = la.optString(k); }
-                c.streams = o.optJSONArray("s");
-                JSONArray so = o.optJSONArray("o");
-                if (so != null) { c.srcs = new String[so.length()]; for (int k = 0; k < so.length(); k++) c.srcs[k] = so.optString(k); }
-                else c.srcs = new String[] {"iptv"};
-                c.works = o.optInt("v") == 1;
-                c.guide = o.optInt("g") == 1;
+                Ch c = channel(cc, o);
                 Ch prev = old.get(c.key());
                 if (prev != null && prev.full) { c.progs = prev.progs; c.full = true; }
                 else c.progs = parseProgs(now.optJSONArray(c.id));
@@ -552,6 +746,8 @@ public class GuideActivity extends Activity {
             for (int i = 0; i < list.size(); i++) list.get(i).num = i + 1;
             all.clear();
             all.addAll(list);
+            // what's playing carries on under its new entry, so it isn't started again and channel up/down go on from it
+            if (playing != null) for (Ch c : all) if (c.key().equals(playing.key())) { playing = c; break; }
             if (pendingCh == null && keepFocus != null) pendingCh = keepFocus.key();
             if (pendingCh == null) { pendingCh = prefs.getString(P_LAST, null); softPending = true; }
             // start from the saved choices (an earlier empty view may have widened them)
@@ -568,7 +764,7 @@ public class GuideActivity extends Activity {
         return n.replaceAll("\\s*(\\((\\d{3,4}p|geo-?blocked|not 24/7)[^)]*\\)|\\[(geo-?blocked|not 24/7)[^\\]]*\\])", "").trim();
     }
 
-    private static List<Prog> parseProgs(JSONArray a) {
+    static List<Prog> parseProgs(JSONArray a) {
         List<Prog> l = new ArrayList<>();
         if (a == null) return l;
         for (int i = 0; i < a.length(); i++) {
@@ -642,9 +838,7 @@ public class GuideActivity extends Activity {
             if (!"all".equals(cat)) { cat = "all"; applyGroup(); return; }
         }
         updateChips();
-        int g = 0;
-        for (Ch c : rows) if (c.guide) g++;
-        chipCount.setText(L.p(this, R.plurals.channels_count, rows.size(), g));
+        showCount();
         grid.setRows(rows);
         if (rows.isEmpty() && !all.isEmpty()) {
             iTitle.setText(t(R.string.no_channels));
@@ -654,9 +848,19 @@ public class GuideActivity extends Activity {
         }
     }
 
+    private void showCount() {
+        int g = 0;
+        for (Ch c : rows) if (c.guide) g++;
+        chipCount.setText(L.p(this, R.plurals.channels_count, rows.size(), g));
+    }
+
     private void updateChips() {
+        int sorts = Antenna.CC.equals(country) ? View.GONE : View.VISIBLE;   // these three sort the internet channels
+        chipCat.setVisibility(sorts); chipLang.setVisibility(sorts); chipSrc.setVisibility(sorts);
         if (FAV_CC.equals(country)) {
-            chipCc.setText("★  " + t(R.string.favourites) + "  ▾");
+            chipCc.setText(t(R.string.favourites) + "  ▾");
+        } else if (Antenna.CC.equals(country)) {
+            chipCc.setText("📡  " + t(R.string.antenna) + "  ▾");
         } else {
             String[] c = countries.get(country);
             chipCc.setText((c != null ? c[0] + "  " + c[1] : country.toUpperCase(Locale.ROOT)) + "  ▾");
@@ -809,16 +1013,44 @@ public class GuideActivity extends Activity {
         showDrop(chipSrc, opts.size(), focusMe);
     }
 
+    /** The country being shown, or the one before the antenna or the favourites were picked. */
+    private String lastCountry() { return FAV_CC.equals(country) || Antenna.CC.equals(country) ? prefs.getString(P_CC_LAST, "") : country; }
+
     private void openCountries() {
         drop.removeAllViews();
         View focusMe = null;
+        if (Antenna.hasTuner(this)) {
+            final LinearLayout r = new LinearLayout(this);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setPadding(V.dp(12), V.dp(9), V.dp(12), V.dp(9));
+            r.setFocusable(true);
+            boolean on = Antenna.CC.equals(country);
+            TextView n = V.text(this, (on ? "✓  " : "") + "📡  " + t(R.string.antenna), 13, 700, on ? V.accent() : V.TEXT);
+            n.setSingleLine(true);
+            r.addView(n, new LinearLayout.LayoutParams(0, -2, 1f));
+            r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+            r.setOnClickListener(v -> {
+                closeDrop();
+                if (Antenna.CC.equals(country)) return;
+                prefs.edit().putString(P_CC_LAST, lastCountry()).putString(P_CC, Antenna.CC).apply();
+                country = Antenna.CC;
+                loadFilters();
+                all.clear(); rows.clear(); grid.setRows(rows);
+                iTitle.setText(t(R.string.loading_channels)); iMeta.setText(""); iDesc.setText(""); iNext.setText(""); iChan.setText("");
+                updateChips();
+                focusGrid();   // so OK can start a scan when there's nothing to list yet
+                load();
+            });
+            drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
+            if (on) focusMe = r;
+        }
         if (!favs.isEmpty()) {
             final LinearLayout r = new LinearLayout(this);
             r.setGravity(Gravity.CENTER_VERTICAL);
             r.setPadding(V.dp(12), V.dp(9), V.dp(12), V.dp(9));
             r.setFocusable(true);
             boolean on = FAV_CC.equals(country);
-            TextView n = V.text(this, (on ? "✓  " : "") + "★  " + t(R.string.favourites), 13, 700, on ? V.accent() : V.TEXT);
+            TextView n = V.text(this, (on ? "✓  " : "") + t(R.string.favourites), 13, 700, on ? V.accent() : V.TEXT);
             n.setSingleLine(true);
             r.addView(n, new LinearLayout.LayoutParams(0, -2, 1f));
             r.addView(V.text(this, String.valueOf(favs.size()), 10.5f, 600, 0x80FFFFFF));
@@ -826,8 +1058,8 @@ public class GuideActivity extends Activity {
             r.setOnClickListener(v -> {
                 closeDrop();
                 if (FAV_CC.equals(country)) return;
+                prefs.edit().putString(P_CC_LAST, lastCountry()).putString(P_CC, FAV_CC).apply();
                 country = FAV_CC;
-                prefs.edit().putString(P_CC, country).apply();
                 loadFilters();
                 all.clear(); rows.clear(); grid.setRows(rows);
                 iTitle.setText(t(R.string.favourites)); iMeta.setText(""); iDesc.setText(""); iNext.setText(""); iChan.setText("");
@@ -837,7 +1069,11 @@ public class GuideActivity extends Activity {
             drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
             if (on) focusMe = r;
         }
-        for (final Map.Entry<String, String[]> e : countries.entrySet()) {
+        // the country in use first, one step from the antenna and the favourites instead of a long scroll
+        List<Map.Entry<String, String[]>> order = new ArrayList<>(countries.entrySet());
+        final String last = lastCountry();
+        Collections.sort(order, (x, y) -> Boolean.compare(y.getKey().equals(last), x.getKey().equals(last)));
+        for (final Map.Entry<String, String[]> e : order) {
             final String[] c = e.getValue();
             final LinearLayout r = new LinearLayout(this);
             r.setGravity(Gravity.CENTER_VERTICAL);
@@ -864,8 +1100,8 @@ public class GuideActivity extends Activity {
             drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
             if (on) focusMe = r;
         }
-        if (countries.isEmpty() && favs.isEmpty()) return;
-        showDrop(chipCc, countries.size() + (favs.isEmpty() ? 0 : 1), focusMe);
+        if (drop.getChildCount() == 0) return;
+        showDrop(chipCc, drop.getChildCount(), focusMe);
     }
 
     private void closeDrop() {
@@ -892,13 +1128,21 @@ public class GuideActivity extends Activity {
         menuItem(t(fav ? R.string.fav_remove : R.string.fav_add), () -> {
             if (fav) favs.remove(c.key()); else favs.add(c.key());
             prefs.edit().putStringSet(P_FAV, new HashSet<>(favs)).apply();
+            final Map<String, JSONObject> copy = new HashMap<>();
+            if (!fav && c.tv == null) copy.put(c.key(), copy(c));
+            U.IO.execute(() -> FavCopies.keep(getApplicationContext(), copy));
             if ("fav".equals(cat)) applyGroup();
             grid.invalidate();
         });
         menuItem(t(R.string.watch_full), () -> watch(c));
-        menuItem(t(R.string.open_in_nuvio), () -> openInNuvio(c));
-        menuItem(t(R.string.menu_category), () -> { focusChips(); openDrop(chipCat); });
-        menuItem(t(R.string.menu_language), () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
+        if (c.tv != null) {
+            menuItem(t(R.string.antenna_tv_app), () -> { stopVideo(); Antenna.openInTvApp(this, c.tv); });
+            menuItem(t(R.string.antenna_scan), () -> { stopVideo(); Antenna.scan(this); });
+        } else {
+            menuItem(t(R.string.open_in_nuvio), () -> openInNuvio(c));
+            menuItem(t(R.string.menu_category), () -> { focusChips(); openDrop(chipCat); });
+            menuItem(t(R.string.menu_language), () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
+        }
         if (c.streams != null && c.streams.length() > 1)
             menuItem(t(R.string.try_another, c.streams.length()), () -> { if (playing == c) nextStream(); else play(c, 1); });
         menu.setVisibility(View.VISIBLE);
@@ -932,14 +1176,87 @@ public class GuideActivity extends Activity {
     // ------------------------------------------------------------------ playback
 
     private void watch(Ch c) {
-        if (playing != c || !video.isPlaying()) play(c, 0);
+        if (!onAir(c)) play(c, 0);
         setMode(PLAYER);
     }
 
     private int playToken;
     private String playingQuality;
 
+    /** Plays the TV's own channels through its tuner. Made for the first one, so a box without a tuner never has it. */
+    private TvView tuner;
+    private boolean tuned;
+
+    /** Quiets the antenna while another app has the sound (an internet channel's player does this itself). */
+    private final AudioManager.OnAudioFocusChangeListener tunerSound = how -> {
+        if (tuner != null) tuner.setStreamVolume(how > 0 ? 1f : how == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK ? 0.2f : 0f);
+    };
+
+    private int saying;   // a text for the status line, or 0 when the picture is there
+    private final Runnable tellTuner = () -> {
+        Log.i(TAG, "antenna: " + (saying == 0 ? "showing" : getResources().getResourceEntryName(saying)));
+        if (playing != null && playing.tv != null) status.setText(saying == 0 ? "" : t(saying));
+    };
+
+    private void say(int what, long wait) {
+        saying = what;
+        U.MAIN.removeCallbacks(tellTuner);
+        if (wait > 0) U.MAIN.postDelayed(tellTuner, wait); else tellTuner.run();
+    }
+
+    /** This channel is the one playing, from the internet or from the antenna. */
+    private boolean onAir(Ch c) { return playing == c && (c.tv != null ? tuned : video.isPlaying()); }
+
+    private void tune(Ch c) {
+        playToken++;   // an internet channel still being looked up must not start on top of this one
+        playing = c; streamIdx = 0; playingQuality = t(R.string.antenna);
+        try { video.stopPlayback(); } catch (Exception ignored) {}
+        video.setVisibility(View.GONE);
+        if (tuner == null) {
+            tuner = new TvView(this);
+            tuner.setCallback(new TvView.TvInputCallback() {
+                @Override public void onVideoAvailable(String input) { say(0, 0); }
+                @Override public void onVideoUnavailable(String input, int why) {
+                    if (why == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING || why == TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING) return;
+                    if (why == TvInputManager.VIDEO_UNAVAILABLE_REASON_AUDIO_ONLY) say(0, 0);
+                    else say(R.string.antenna_no_signal, 2500);   // some TVs also say this for a moment at every channel change
+                }
+                @Override public void onContentBlocked(String input, TvContentRating rating) { say(R.string.antenna_blocked, 0); }
+                @Override public void onContentAllowed(String input) { if (saying == R.string.antenna_blocked) say(0, 0); }
+                @Override public void onConnectionFailed(String input) { tuned = false; say(R.string.antenna_failed, 0); }
+                @Override public void onDisconnected(String input) { tuned = false; say(R.string.antenna_failed, 0); }
+            });
+            CaptioningManager cc = (CaptioningManager) getSystemService(CAPTIONING_SERVICE);
+            tuner.setCaptionEnabled(cc != null && cc.isEnabled());
+            videoBox.addView(tuner, 1, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));   // under the status line
+        }
+        tuner.setVisibility(View.VISIBLE);
+        U.MAIN.removeCallbacks(tellTuner);
+        saying = 0;
+        status.setText(t(R.string.tuning, c.name));
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am != null) am.requestAudioFocus(tunerSound, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+        tuner.setStreamVolume(1f);
+        tuned = true;
+        tuner.tune(c.input, c.tv);
+        if (mode == PLAYER) showBanner();
+    }
+
+    /** Lets go of the TV's tuner, so its own app (or a recording) can have it. */
+    private void untune() {
+        if (tuner == null || tuner.getVisibility() != View.VISIBLE) return;
+        tuned = false;
+        U.MAIN.removeCallbacks(tellTuner);
+        tuner.reset();
+        tuner.setVisibility(View.GONE);
+        video.setVisibility(View.VISIBLE);
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am != null) am.abandonAudioFocus(tunerSound);
+    }
+
     private void play(Ch c, int idx) {
+        if (c.tv != null) { tune(c); return; }
+        untune();
         if (c.streams == null || idx >= c.streams.length()) {
             status.setText(t(c.streams == null || c.streams.length() == 0 ? R.string.no_link : R.string.channel_down));
             video.stopPlayback();
@@ -1024,13 +1341,14 @@ public class GuideActivity extends Activity {
     }
 
     private void nextStream() {
-        if (playing == null) return;
+        if (playing == null || playing.tv != null) return;
         play(playing, streamIdx + 1);
     }
 
     private void stopVideo() {
         U.MAIN.removeCallbacks(previewTask);
         try { video.stopPlayback(); } catch (Exception ignored) {}
+        untune();
     }
 
     private void zap(int dir) {
@@ -1048,12 +1366,13 @@ public class GuideActivity extends Activity {
         if (c == null) return;
         long t = System.currentTimeMillis() / 1000;
         Prog[] cn = curNext(c, t);
-        bChan.setText(c.num + "   " + c.name);
+        bChan.setText(c.number() + "   " + c.name);
         bTitle.setText(cn[0] != null ? cn[0].t : c.name);
         bTime.setText((playingQuality != null ? playingQuality + "   ·   " : "") + (cn[0] != null ? fmt(cn[0].s) + " – " + fmt(cn[0].e) : fmt(t)));
         bNext.setText(cn[1] != null ? t(R.string.next_prog, fmt(cn[1].s), cn[1].t) : "");
         setFill(bFill, V.dp(260), cn[0]);
         bLogo.setImageDrawable(null);
+        bLogo.setVisibility(c.tv != null ? View.GONE : View.VISIBLE);
         if (c.logo != null) Img.load(this, c.logo, V.dp(140), b -> { if (b != null && playing == c) bLogo.setImageBitmap(b); });
         banner.animate().cancel();
         banner.setAlpha(1f);
@@ -1069,7 +1388,7 @@ public class GuideActivity extends Activity {
     private void previewFocused() {
         if (mode != GRID || isFinishing()) return;
         Ch c = grid.sel();
-        if (c != null && (c != playing || !video.isPlaying())) play(c, 0);
+        if (c != null && !onAir(c)) play(c, 0);
     }
 
     // ------------------------------------------------------------------ info panel
@@ -1084,10 +1403,10 @@ public class GuideActivity extends Activity {
     private void loadFullForFocus() {
         final Ch c = grid.sel();
         if (c == null || c.full || !c.guide) return;
-        final String url = RAW + "g/" + c.cc + "/" + enc(c.id) + ".json";
+        final String path = "g/" + c.cc + "/" + enc(c.id) + ".json";
         U.IO.execute(() -> {
             try {
-                final List<Prog> l = parseProgs(new JSONArray(Http.get(url)));
+                final List<Prog> l = parseProgs(new JSONArray(Http.get(page() + path)));
                 U.MAIN.post(() -> { if (!l.isEmpty()) { c.progs = l; } c.full = true; grid.invalidate(); if (grid.sel() == c) updateInfo(); });
             } catch (Exception e) { U.MAIN.post(() -> c.full = true); }
         });
@@ -1104,10 +1423,10 @@ public class GuideActivity extends Activity {
         if (c == null) return;
         Prog p = grid.selProg();
         long t = System.currentTimeMillis() / 1000;
-        iChan.setText(c.num + "  ·  " + c.name + (favs.contains(c.key()) ? "  ★" : ""));
+        iChan.setText(c.number() + "  ·  " + c.name + (favs.contains(c.key()) ? "  ★" : ""));
         if (p == null) {
             iTitle.setText(c.name);
-            iMeta.setText(t(c.guide ? R.string.no_listing : R.string.no_guide));
+            iMeta.setText(c.listing != null && AntennaListings.coming() ? t(R.string.loading_x, t(R.string.tv_guide)) : t(c.guide ? R.string.no_listing : R.string.no_guide));
             iDesc.setText("");
             iNext.setText("");
             iBar.setVisibility(View.INVISIBLE);
@@ -1124,6 +1443,7 @@ public class GuideActivity extends Activity {
             if (live) setFill(iBarFill, V.dp(180), p);
         }
         iLogo.setImageDrawable(null);
+        iLogo.setVisibility(c.tv != null ? View.GONE : View.VISIBLE);
         if (c.logo != null) {
             Bitmap b = Img.cached(c.logo, V.dp(64));
             if (b != null) iLogo.setImageBitmap(b);
@@ -1227,6 +1547,9 @@ public class GuideActivity extends Activity {
             okDown = false;
             if (e.isCanceled()) return true;
             if (mode == PLAYER) { setMode(OVERLAY); onFocusChanged(); }
+            else if (noAntenna && Antenna.CC.equals(country)) {
+                if (Antenna.allowed(this)) Antenna.scan(this); else { askedForList = false; load(); }
+            }
             else if (rows.isEmpty()) focusChips();
             else { Ch c = grid.sel(); if (c != null) watch(c); }
             return true;
@@ -1383,7 +1706,7 @@ public class GuideActivity extends Activity {
                 fill.setColor(isSel ? 0x2EFFFFFF : (overlay ? 0x14FFFFFF : 0x0DFFFFFF));
                 cv.drawRoundRect(r, V.dpf(8), V.dpf(8), fill);
                 num.setColor(c == playing ? accent : 0x80FFFFFF);
-                cv.drawText(String.valueOf(c.num), padX + V.dpf(8), y + rowH / 2 + V.dpf(4), num);
+                cv.drawText(c.number(), padX + V.dpf(8), y + rowH / 2 + V.dpf(4), num);
                 float lx = padX + V.dpf(34);
                 if (c.logo != null) {
                     Bitmap b = Img.cached(c.logo, V.dp(64));
@@ -1399,8 +1722,9 @@ public class GuideActivity extends Activity {
                 }
                 txt.setColor(isSel ? V.TEXT : 0xD9FFFFFF);
                 String nm = (favs.contains(c.key()) ? "★ " : "") + c.name;
-                cv.drawText(TextUtils.ellipsize(nm, txt, chanW - V.dpf(98), TextUtils.TruncateAt.END).toString(),
-                        lx + V.dpf(50), y + rowH / 2 + V.dpf(4.5f), txt);
+                float nameAt = c.tv != null ? V.dpf(8) : V.dpf(50);
+                cv.drawText(TextUtils.ellipsize(nm, txt, chanW - V.dpf(48) - nameAt, TextUtils.TruncateAt.END).toString(),
+                        lx + nameAt, y + rowH / 2 + V.dpf(4.5f), txt);
 
                 // programmes
                 cv.save();
