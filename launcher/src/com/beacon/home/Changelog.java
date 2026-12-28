@@ -26,6 +26,20 @@ final class Changelog {
     }
 
     static final Entry[] ENTRIES = {
+            new Entry("A new look for Live TV", "Dec 28", "A gold banner, logo and icon, and an app of its own", null,
+                    Icon.HDMI, "The Live TV tile has the TV icon and its words in your language. Above it, LIVE TV comes up in gold letters, in your language too",
+                    Icon.PLAY, "The guide has the TV icon in its top left corner",
+                    Icon.DOWNLOAD, "Download Live TV app now installs Lume's own app. It opens this same guide, so your favourites and antenna channels are the same in both"),
+            new Entry("Everything stays where you put it", "Dec 28", "Your settings and orders outlast every update", null,
+                    Icon.CHECK, "The dock, the streaming row and all your settings are kept twice on the TV. If one copy is ever lost, Lume puts everything back by itself",
+                    Icon.APPS, "Rearrange: the row moves along with the tile, so you always see where it's going",
+                    Icon.PIN, "An app that updates itself while you're moving a tile no longer mixes up the order",
+                    Icon.PLAY, "The small text above the logos is gone, and so is the line beside Continue watching"),
+            new Entry("Real channel names", "Dec 28", "Antenna channels go by what they are", null,
+                    Icon.HDMI, "2.1 WPBT-HD is now PBS SFL, 51.1 WSCV-DT is Telemundo and 4.1 WFOR-TV is CBS",
+                    Icon.CHECK, "The names are in Lume already, so a channel that a new scan finds has its own at once",
+                    Icon.INFO, "A channel Lume doesn't know shows what its station sends, made easier to read",
+                    Icon.PLAY, "Two more channels show what's on: 11.5 AWE Plus and 38.2 Daystar Espa\u00f1ol"),
             new Entry("Antenna channels", "Dec 28", "Your TV's own channels in the Live TV guide", null,
                     Icon.HDMI, "On a TV with a tuner, open the country list at the top of the guide and pick Antenna",
                     Icon.PLAY, "The channels play inside the guide, under the numbers the stations use",

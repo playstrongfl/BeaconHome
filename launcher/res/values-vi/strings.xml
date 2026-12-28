@@ -96,13 +96,15 @@
     <string name="left_done_by">Còn %1$s · xong lúc %2$s</string>
     <string name="live_guide">Lịch Live TV</string>
     <string name="live_hero_sub">Kênh có lịch phát sóng đầy đủ · xem tại đây hoặc trong Nuvio</string>
+    <string name="live_tile">TV trực tiếp</string>
+    <string name="live_logo">live-tv-vi.webp</string>
     <string name="loading_channels">Đang tải kênh…</string>
     <string name="loading_genre">Đang tải %1$s trên %2$s…</string>
     <string name="loading_svc">Đang tải %1$s…</string>
     <string name="loading_x">Đang tải %1$s…</string>
     <string name="low_mem">Chế độ tiết kiệm bộ nhớ</string>
     <string name="lt_download">Tải ứng dụng Live TV</string>
-    <string name="lt_sub">Ứng dụng lịch truyền hình trực tiếp riêng</string>
+    <string name="lt_sub">Thêm lịch Live TV vào các ứng dụng của bạn</string>
     <string name="lt_update">Cập nhật ứng dụng Live TV</string>
     <string name="lt_update_avail">Có bản cập nhật · %1$s (bạn đang có %2$s)</string>
     <string name="mark_installed">ĐÃ CÀI</string>
@@ -208,7 +210,6 @@
     <string name="ss_start_sub">Xem trước ngay · nhấn phím bất kỳ để thoát</string>
     <string name="ss_system">Dùng làm trình bảo vệ màn hình Android TV</string>
     <string name="ss_system_sub">Mở trình chọn bảo vệ màn hình của hệ thống</string>
-    <string name="streaming_on_nuvio">Phát trực tuyến trên Nuvio</string>
     <string name="style_cards">THẺ</string>
     <string name="style_circles">HÌNH TRÒN</string>
     <string name="style_pills">VIÊN</string>
@@ -234,7 +235,6 @@
     <string name="to_google_msg">Bật lại màn hình chính của Google và đặt nó làm màn hình chính. Đề xuất của nó vẫn tắt. Lume vẫn được giữ lại: mở từ danh sách ứng dụng bất cứ lúc nào để quay lại.</string>
     <string name="to_google_title">Quay lại màn hình chính Google TV?</string>
     <string name="today">Hôm nay</string>
-    <string name="tonight">·  Tối nay · khoảng %1$s để xem kịp</string>
     <string name="try_another">⇄  Thử liên kết khác (%1$d)</string>
     <string name="tuning">Đang mở %1$s…</string>
     <string name="tv_guide">Lịch phát sóng</string>
@@ -269,7 +269,6 @@
     <string name="x_guide">%1$s có lịch</string>
     <string name="x_installed">Đã cài %1$s</string>
     <string name="x_not_installed">Chưa cài %1$s</string>
-    <string name="x_of_y">%1$d / %2$d</string>
     <string name="x_updated">Đã cập nhật %1$s</string>
     <string name="yes">Có</string>
     <plurals name="channels_count">

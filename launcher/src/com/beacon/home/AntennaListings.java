@@ -7,12 +7,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,56 +32,19 @@ import java.util.zip.GZIPInputStream;
  * What's on the antenna channels of a TV that keeps the stations' own listings to itself, as Sony's do. The schedules
  * come from epg.pw, a free public service without accounts, which puts three days of every American channel in one file
  * each day. The file is read as it comes in and only this TV's channels are kept, once a day and only when the guide
- * shows them. assets/antenna-listings.txt says which schedule belongs to which channel.
+ * shows them. AntennaNames says which schedule belongs to which channel.
  */
 final class AntennaListings {
-    private static final String TAG = "BeaconAntenna", TABLE = "antenna-listings.txt", ALL = "https://epg.pw/xmltv/epg_US.xml.gz";
+    private static final String TAG = "BeaconAntenna", ALL = "https://epg.pw/xmltv/epg_US.xml.gz";
     private static final long HOUR = 3600_000L;
-    /** A station's main channel goes by its call sign, with one ending or another: WLRN-HD is WLRN-DT. */
-    private static final Pattern CALL_SIGN = Pattern.compile("([KW][A-Z]{2,3})(?:TV|HD|DT|CD|LD|LP|CA)?");
     /** What the service puts in the schedule of a channel that has closed. */
     private static final String CLOSED = "Channel No Longer Available";
 
-    private static Map<String, String> names;                       // what a station calls a channel -> the name of its schedule
     private static Map<String, List<GuideActivity.Prog>> current;   // the schedules on this TV, while the guide is open
     private static volatile long quietUntil, arrived;
     private static int failures;
 
     private AntennaListings() {}
-
-    // ------------------------------------------------------------------ which schedule
-
-    /** The name of the schedule for a channel, going by the number and name the station sends, or null. Off the main thread, like the rest. */
-    static synchronized String find(Context c, String no, String name) {
-        if (names == null) names = table(c);
-        String n = key(name), s = names.get(key(no) + n);
-        if (s == null) s = names.get(n);
-        if (s == null && (no.endsWith(".1") || !no.contains("."))) {
-            Matcher m = CALL_SIGN.matcher(n);
-            if (m.matches()) s = names.get(m.group(1));
-        }
-        return s;
-    }
-
-    private static String key(String s) { return s.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9+]", ""); }
-
-    private static Map<String, String> table(Context c) {
-        Map<String, String> t = new HashMap<>();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open(TABLE), StandardCharsets.UTF_8))) {
-            for (String l; (l = r.readLine()) != null; ) {
-                if (l.trim().isEmpty() || l.startsWith("#")) continue;
-                String[] p = l.split("=", 2);
-                String name = p[0].trim();
-                t.put(key(name), name);
-                Matcher m = CALL_SIGN.matcher(key(name));
-                if (m.matches()) t.put(m.group(1), name);
-                if (p.length > 1) for (String called : p[1].split(",")) t.put(key(called), name);
-            }
-        } catch (IOException e) {
-            Log.w(TAG, TABLE, e);
-        }
-        return t;
-    }
 
     // ------------------------------------------------------------------ what's on
 

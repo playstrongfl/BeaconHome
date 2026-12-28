@@ -185,12 +185,15 @@ final class Nuvio {
             /** Ids of real movies and shows; some sources call a show "tv" as well. */
             TITLE_ID = java.util.regex.Pattern.compile("(?i)id=(?:tt\\d|(?:tmdb|imdb|tvdb|kitsu|mal|anilist|anidb|trakt|simkl)\\b)");
 
+    /** Horizon's own Live TV app, which Lume used to install; some TVs may still have it. */
+    static final String HORIZON_LIVE_TV = "com.horizon.livetv";
+
     /**
-     * Live TV stays out of Continue watching, since there's nothing to pick up again: the Live TV app, anything an app
+     * Live TV stays out of Continue watching, since there's nothing to pick up again: that Live TV app, anything an app
      * marks as live or as a channel, and channels opened in Nuvio.
      */
     static boolean isLive(String pkg, long type, long live, String link) {
-        if (NuvioBeaconInstaller.LIVE_TV.pkg.equals(pkg) || live == 1 || type == TvContract.WatchNextPrograms.TYPE_CHANNEL) return true;
+        if (HORIZON_LIVE_TV.equals(pkg) || live == 1 || type == TvContract.WatchNextPrograms.TYPE_CHANNEL) return true;
         if (link == null) return false;
         // The type is only read in Nuvio's own links: another app's link may say "tv" and mean a show.
         boolean nuvio = pkg != null && (pkg.startsWith("com.nuvio.") || pkg.equals(U.nuvio()));

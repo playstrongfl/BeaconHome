@@ -96,13 +96,15 @@
     <string name="left_done_by">Mancano %1$s · finisce alle %2$s</string>
     <string name="live_guide">Guida Live TV</string>
     <string name="live_hero_sub">Canali con guida TV completa · guardali qui o in Nuvio</string>
+    <string name="live_tile">TV in diretta</string>
+    <string name="live_logo">live-tv-it.webp</string>
     <string name="loading_channels">Caricamento canali…</string>
     <string name="loading_genre">Caricamento di %1$s su %2$s…</string>
     <string name="loading_svc">Caricamento di %1$s…</string>
     <string name="loading_x">Caricamento di %1$s…</string>
     <string name="low_mem">Modalità memoria ridotta</string>
     <string name="lt_download">Scarica l’app Live TV</string>
-    <string name="lt_sub">La guida TV in diretta indipendente</string>
+    <string name="lt_sub">Aggiunge la guida Live TV alle tue app</string>
     <string name="lt_update">Aggiorna l’app Live TV</string>
     <string name="lt_update_avail">Aggiornamento disponibile · %1$s (hai %2$s)</string>
     <string name="mark_installed">INSTALLATA</string>
@@ -208,7 +210,6 @@
     <string name="ss_start_sub">Anteprima ora · premi un tasto qualsiasi per uscire</string>
     <string name="ss_system">Usa come salvaschermo di Android TV</string>
     <string name="ss_system_sub">Apre la scelta del salvaschermo di sistema</string>
-    <string name="streaming_on_nuvio">In streaming su Nuvio</string>
     <string name="style_cards">SCHEDE</string>
     <string name="style_circles">CERCHI</string>
     <string name="style_pills">PILLOLE</string>
@@ -234,7 +235,6 @@
     <string name="to_google_msg">Riattiva la Home di Google e la imposta come schermata Home. I suoi consigli restano disattivati. Lume resta installato: aprilo dalle tue app quando vuoi tornare.</string>
     <string name="to_google_title">Tornare alla schermata Home di Google TV?</string>
     <string name="today">Oggi</string>
-    <string name="tonight">·  Stasera · circa %1$s per metterti in pari</string>
     <string name="try_another">⇄  Prova un altro link (%1$d)</string>
     <string name="tuning">Sintonizzazione di %1$s…</string>
     <string name="tv_guide">Guida TV</string>
@@ -269,7 +269,6 @@
     <string name="x_guide">%1$s con guida</string>
     <string name="x_installed">%1$s installata</string>
     <string name="x_not_installed">%1$s non installata</string>
-    <string name="x_of_y">%1$d di %2$d</string>
     <string name="x_updated">%1$s aggiornata</string>
     <string name="yes">Sì</string>
     <plurals name="channels_count">

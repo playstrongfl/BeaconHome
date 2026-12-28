@@ -96,13 +96,15 @@
     <string name="left_done_by">%1$s kaldı · %2$s’de biter</string>
     <string name="live_guide">Live TV rehberi</string>
     <string name="live_hero_sub">Tam TV rehberli kanallar · burada ya da Nuvio’da izleyin</string>
+    <string name="live_tile">Canlı TV</string>
+    <string name="live_logo">live-tv-tr.webp</string>
     <string name="loading_channels">Kanallar yükleniyor…</string>
     <string name="loading_genre">%2$s’ta %1$s yükleniyor…</string>
     <string name="loading_svc">%1$s yükleniyor…</string>
     <string name="loading_x">%1$s yükleniyor…</string>
     <string name="low_mem">Az bellek modu</string>
     <string name="lt_download">Live TV uygulamasını indir</string>
-    <string name="lt_sub">Bağımsız canlı TV rehberi</string>
+    <string name="lt_sub">Live TV rehberini uygulamalarınıza ekler</string>
     <string name="lt_update">Live TV uygulamasını güncelle</string>
     <string name="lt_update_avail">Güncelleme var · %1$s (sizdeki %2$s)</string>
     <string name="mark_installed">YÜKLÜ</string>
@@ -208,7 +210,6 @@
     <string name="ss_start_sub">Şimdi önizle · çıkmak için herhangi bir tuşa basın</string>
     <string name="ss_system">Android TV ekran koruyucusu olarak kullan</string>
     <string name="ss_system_sub">Sistemin ekran koruyucu seçicisini açar</string>
-    <string name="streaming_on_nuvio">Nuvio’da yayında</string>
     <string name="style_cards">KARTLAR</string>
     <string name="style_circles">DAİRELER</string>
     <string name="style_pills">HAPLAR</string>
@@ -234,7 +235,6 @@
     <string name="to_google_msg">Google’ın ana ekranını yeniden açar ve ana ekran yapar. Önerileri kapalı kalır. Lume yüklü kalır: geri dönmek için istediğiniz zaman uygulamalarınızdan açın.</string>
     <string name="to_google_title">Google TV ana ekranına dönülsün mü?</string>
     <string name="today">Bugün</string>
-    <string name="tonight">·  Bu akşam · yetişmek için yaklaşık %1$s</string>
     <string name="try_another">⇄  Başka bağlantı dene (%1$d)</string>
     <string name="tuning">%1$s açılıyor…</string>
     <string name="tv_guide">TV rehberi</string>
@@ -269,7 +269,6 @@
     <string name="x_guide">%1$s rehberli</string>
     <string name="x_installed">%1$s yüklendi</string>
     <string name="x_not_installed">%1$s yüklenmedi</string>
-    <string name="x_of_y">%1$d / %2$d</string>
     <string name="x_updated">%1$s güncellendi</string>
     <string name="yes">Evet</string>
     <plurals name="channels_count">

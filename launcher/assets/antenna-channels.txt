@@ -1,0 +1,178 @@
+# What an antenna channel really is. One line each, in up to three parts:
+#   its name in the guide | what stations call it | its schedule at epg.pw, for a TV that keeps the stations' own listings to itself
+# Capitals, accents, spaces and signs don't matter in the second part, and the name in the guide counts as well.
+# "7.2 ABC" is only the ABC on channel 7.2. "WPBT-TV" is the main channel of station WPBT, whichever ending it sends (WPBT-HD, WPBT).
+# No need to list a name cut off after seven letters ("RightNo") or one with TV, HD or a number behind it ("FOX29"): those are found too.
+
+# Miami and Fort Lauderdale
+PBS SFL             | WPBT-TV                            | WPBT-DT
+Health Channel      | WPBTHC, WURH-LD                    | WURH-CD
+CBS                 | WFOR-TV                            | WFOR-DT
+NBC                 | WTVJ-TV                            | WTVJ-DT
+FOX                 | WSVN-TV                            | WSVN-DT
+ABC                 | 7.2 ABC, 18.12 ABC, ABC18.1        | WSVN-DT2
+Local 10            | WPLG-TV                            | WPLG-DT
+Ayiti TV            | AyitiTV
+PBS WLRN            | WLRN-TV                            | WLRN-DT
+Paradise TV         | WDFLTV
+Island TV           | 18.3 ISLAND
+Sports TV           | 18.6 SPORTTV
+Tele Anacaona       | 18.7 KINGDOM
+RTF                 | 18.8 FUNDAME
+Stone of Hope TV    | VSH-TV
+Tele Pam            | TelePam
+TeveCaribe          | 18.11 Caribe
+Mega TV             | WSBS-CD, 22.3 Test, Mega TV        | WSBS-DT
+Visión Latina       | VISLATN
+Univision           | WLTV-DT                            | WLTV-DT
+Almavision          | WEYS-LD
+The CW              | WBFS-TV                            | WBFS-DT
+The Spot            | WSFL-TV                            | WSFL-DT
+América TeVé        | ATV-HD, ACV-HD, ACV-HDD            | WJAN-CD
+Teveo               | TVEO-HD, TVO-HD
+PBS WXEL            | WXEL-TV                            | WXEL-DT
+Telemundo           | WSCV-TV                            | WSCV-DT
+Telemundo WPB       | WSCV-PB                            | WSCV-DT
+BECON TV            | WBEC-TV                            | WBEC-DT
+Florida Channel     | FL CHAN
+UniMás              | WAMI-DT                            | WAMI-DT
+
+# West Palm Beach
+NBC WPB             | WPTV-TV, 5.11 WPTV-TV              | WPTV-DT
+The Spot WPB        | WHDT-TV                            | WHDT-DT
+CBS WPB             | WPEC-TV, 12.1 CBS, 34.5 CBS        | WPEC-DT
+Purple TV           | WBWP-LD
+ABC WPB             | WPBF-TV                            | WPBF-DT
+FOX WPB             | WFLX-TV, 29.1 FOX                  | WFLX-DT
+The CW WPB          | WTVX-TV, 34.1 CW                   | WTVX-DT
+MyTV WPB            | 34.3 MyTV, 43.1 MyTV               | WTCN-CD
+CTN                 | WFGC-TV, CTN                       | WFGC-DT
+
+# Networks, which show the same thing at the same moment on every station
+365BLK              | The365, BLK365                     | 365BLK
+3ABN                | 3ABN                               | 3ABN
+3ABN Latino         | 3ABN-ES                            | 3ABN Latino Network
+3ABN Kids           | 3ABN-KD
+ACE TV              | AceTV
+All Arts
+America's Voice     | AVoice
+Antenna TV          | Antenna, AntTV                     | Antenna TV
+AWE Plus            | AWE, 11.5 VMXTV                    | AWE Plus
+AWSN
+Bark TV             | BarkTV
+beIN Sports Xtra    | beIN
+beIN Xtra Español   | beIN-SP, BoSHQ
+Binge TV            | Binge
+Biz TV              | BizTV                              | Biz TV
+Bounce TV           | Bounce                             | Bounce TV
+Busted              | BUSTED                             | Busted TV
+Buzzr               | BUZZR
+Catchy Comedy       | Catchy, WFORTV5                    | Catchy Comedy
+Charge!             | CHARGE, WBFSTV3                    | CHARGE!
+Comet               | WBFSTV4                            | Comet
+Confess
+Court TV            | CourtTV                            | Court TV
+Cozi TV             | COZI                               | COZI TV
+Create              | Create                             | Create
+CTNi
+Dabl                | WFORTV3                            | Dabl
+Daystar             | WBEH-CD, WSLF-LD, Daystar          | WBEH-CD
+Daystar Español     | WBEH-ES, DstrEsp, DstarSP, Espanol | Daystar Español
+Daystar Reflections | WBEH-SD, DstrRef
+Defy                | DEFY                               | Defy TV
+Diya TV             | Diya
+Enlace              | Enlace                             | ETBN Enlace USA
+ESNE TV             | ESNE
+Estrella News       | E-NEWS                             | ESTRELLA NEWS
+Estrella TV         | ESTRELA, ESTRELL, ESTRETV          | Estrella TV
+EWTN
+Fave TV             | FaveTV
+FNX                 | FNX                                | FNX First Nations Experience
+Fox Weather         | FOX WX
+France 24           | FRAN24
+FTF Sports          | FTF
+Fubo Sports
+Fun Roads           | FunRoad
+Game Show Central   | GameSho
+GameLoop            | GMLOOP
+GEB
+Great               | getTV, GET                         | Great Entertainment Television
+Grit                | GRIT                               | Grit
+Hasbro Legends
+Heartland           | Heartld, H-Land
+Heroes & Icons      | H&I, HEROES                        | Heroes and Icons Network SD
+HITN                | HITN                               | HITN
+Hope Channel
+HSN                 | HSN                                | HSN Home Shopping Network HD
+HSN2                | HSN2                               | HSN2
+Infomercials        | BT2, Bridge1, Bridge2, Sales, EMLW, CRTV
+ION                 | WPXM-TV, WPXP-TV, ION              | ION Television HD
+ION Mystery         | Mystery, ION MYS                   | ION Mystery
+ION Plus            | IONPlus
+JTV                 | JTV, JEWELRY, Jewelry TV           | Jewelry Television
+JTV Español         | JTV ESP
+Laff                | LAFF                               | Laff
+LATV
+Law & Crime
+Localish            | LOCLish
+MeTV                | METV                               | Me TV Network
+MeTV+               | MeTV+                              | MeTV Plus
+MeTV Toons          | TOONS, MeTOONS, WBFSTV7            | MeTV Toons
+Merit TV            | Merit
+Movies!             | MOVIES, WBFSTV2                    | Movies!
+MovieSphere Gold    | MVSGLD, MSGold, MovGold            | MovieSphere Gold
+MtrSpt1             | MTRSPT1, MTRSPR1
+MyTV
+National Black TV   | NBT, NBTV
+NBC True CRMZ       | AMCRIME, CRIMES                    | American Crimes
+Newsmax2            | Newsmax, N2, Newsmx2
+NHK World           | NHK                                | NHK World TV
+Nosey
+NTD                 | NTDTV
+Nuestra Visión      | Nuestra
+OAN Plus            | OAN, OANPlus
+OnTV4U
+Outdoor America     | OUTDOOR                            | Outdoor America Field and Stream
+Outlaw              | WFORTV4, WFLXOUT
+Oxygen              | OXYGEN, OxygnTC                    | Oxygen True Crime HD
+PBS
+PBS Encore
+PBS Kids            | Kids, YKids, Kids360               | PBS KIDS HD
+Pickleball TV       | PBTV
+Positiv             | POSITIV, POSI-TV                   | Positiv TV
+Quest               | QUEST                              | Quest
+QVC                 | QVC                                | QVC HD
+QVC2                | QVC2                               | QVC2
+QVC3                | QVC3                               | QVC3
+QVC365
+QVC en Español      | QVC-ESP
+RadiantTV
+Retro TV            | RETRO
+Rewind TV           | REWIND                             | Rewind TV
+Right Now TV        | RNTV
+Roar                | ROAR, TBD, WBFSTV6                 | ROAR TV
+ROXi
+Salem News Channel
+SBTN
+Scripps News        | Scripps News                       | Scripps News
+Shop LC             | SHOP-LC                            | Shop LC
+ShopHQ              | SHOP-HQ
+SonLife             | SBN, SBN-TV                        | SonLife Broadcasting Network HD
+Start TV            | START, WFORTV2                     | Start TV Network
+Story Television    | STORY, WBFSTV5                     | Story
+T2
+TBN                 | WHFT-TV, WTCE-TV, TBN              | WHFT-DT
+TBN Inspire         | Inspire                            | TBN Inspire
+TCT
+TeleXitos           | EXITOS, TeleX, T-XITOS, TelXtos
+The CW              | CW
+The Nest            | Nest, 48.3 Stadium                 | The Nest
+The Walk TV
+True Crime Network  | CRIME, JUSTICE
+TV Deals            | TVDEALS
+Video Mix TV        | VMXTV
+Weather
+WEST
+World Channel       | WORLD, PBSWRLD, PBSWORL            | WORLD Channel
+YourTV America      | YTA
+Z Living            | ZLiving

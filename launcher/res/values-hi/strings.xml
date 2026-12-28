@@ -96,13 +96,15 @@
     <string name="left_done_by">%1$s बाकी · %2$s तक खत्म</string>
     <string name="live_guide">Live TV गाइड</string>
     <string name="live_hero_sub">पूरी टीवी गाइड वाले चैनल · यहाँ या Nuvio में देखें</string>
+    <string name="live_tile">लाइव टीवी</string>
+    <string name="live_logo">live-tv-hi.webp</string>
     <string name="loading_channels">चैनल लोड हो रहे हैं…</string>
     <string name="loading_genre">%2$s पर %1$s लोड हो रहा है…</string>
     <string name="loading_svc">%1$s लोड हो रहा है…</string>
     <string name="loading_x">%1$s लोड हो रहा है…</string>
     <string name="low_mem">कम मेमोरी मोड</string>
     <string name="lt_download">Live TV ऐप डाउनलोड करें</string>
-    <string name="lt_sub">अलग Live TV गाइड ऐप</string>
+    <string name="lt_sub">Live TV गाइड को आपके ऐप में जोड़ता है</string>
     <string name="lt_update">Live TV ऐप अपडेट करें</string>
     <string name="lt_update_avail">अपडेट उपलब्ध · %1$s (आपके पास %2$s)</string>
     <string name="mark_installed">इंस्टॉल है</string>
@@ -208,7 +210,6 @@
     <string name="ss_start_sub">अभी झलक देखें · निकलने के लिए कोई भी बटन दबाएँ</string>
     <string name="ss_system">Android TV स्क्रीन सेवर के रूप में इस्तेमाल करें</string>
     <string name="ss_system_sub">सिस्टम का स्क्रीन सेवर चुनने वाला पेज खोलता है</string>
-    <string name="streaming_on_nuvio">Nuvio पर स्ट्रीमिंग</string>
     <string name="style_cards">कार्ड</string>
     <string name="style_circles">गोले</string>
     <string name="style_pills">पिल</string>
@@ -234,7 +235,6 @@
     <string name="to_google_msg">Google का होम फिर चालू करके उसे होम स्क्रीन बनाता है। उसकी सिफ़ारिशें बंद रहेंगी। Lume इंस्टॉल रहता है: वापस आने के लिए कभी भी अपने ऐप से खोलें।</string>
     <string name="to_google_title">Google TV होम स्क्रीन पर वापस जाएँ?</string>
     <string name="today">आज</string>
-    <string name="tonight">·  आज रात · पूरा देखने में करीब %1$s</string>
     <string name="try_another">⇄  दूसरा लिंक आज़माएँ (%1$d)</string>
     <string name="tuning">%1$s लग रहा है…</string>
     <string name="tv_guide">टीवी गाइड</string>
@@ -269,7 +269,6 @@
     <string name="x_guide">%1$s गाइड वाले</string>
     <string name="x_installed">%1$s इंस्टॉल हुआ</string>
     <string name="x_not_installed">%1$s इंस्टॉल नहीं हुआ</string>
-    <string name="x_of_y">%2$d में से %1$d</string>
     <string name="x_updated">%1$s अपडेट हुआ</string>
     <string name="yes">हाँ</string>
     <plurals name="channels_count">

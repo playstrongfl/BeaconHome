@@ -139,8 +139,9 @@ public class ServiceActivity extends Activity {
         // itself stay clipped so nothing slides over the top half.
         V.unclipAll(grid);
 
-        // Start on the service's own backdrop and logo, like Nuvio's folder page (a genre page: the genre's name).
-        kicker.setText(genre != null ? L.s(this, R.string.svc_genre, svc.name) : L.s(this, R.string.streaming_on_nuvio));
+        // Start on the service's own backdrop and logo, like Nuvio's folder page (a genre page: the genre's name). Nothing
+        // stands above the logo; the line stays empty until a title is picked, so the page doesn't shift when it is.
+        kicker.setText(genre != null ? L.s(this, R.string.svc_genre, svc.name) : "");
         titleText.setText(genre != null ? genre.label(this) : svc.name);
         Img.load(this, svc.hero, HomeActivity.WALL_W, bm -> { if (bm != null && shown < 0) showBack(bm); });
         if (genre == null && svc.logo != null) Img.load(this, svc.logo, V.dp(300), bm -> {

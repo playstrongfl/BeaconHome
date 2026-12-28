@@ -54,14 +54,15 @@ final class ProfilePrefs implements SharedPreferences {
 
     private ProfilePrefs(Context app) {
         this.app = app;
-        base = app.getSharedPreferences("home", Context.MODE_PRIVATE);
-        owners = app.getSharedPreferences(OWNERS, Context.MODE_PRIVATE);
+        base = SettingsCopy.open(app, "home");
+        owners = SettingsCopy.open(app, OWNERS);
         profile = base.getString(P_ACTIVE, "");
         mine = profile.isEmpty() ? null : file(profile);
+        SettingsCopy.later(app);
     }
 
     private SharedPreferences file(String id) {
-        return app.getSharedPreferences("home_profile_" + id.replaceAll("[^A-Za-z0-9_-]", "_"), Context.MODE_PRIVATE);
+        return SettingsCopy.open(app, "home_profile_" + id.replaceAll("[^A-Za-z0-9_-]", "_"));
     }
 
     // ------------------------------------------------------------------ profiles
@@ -77,6 +78,7 @@ final class ProfilePrefs implements SharedPreferences {
         profile = id;
         mine = id.isEmpty() ? null : file(id);
         base.edit().putString(P_ACTIVE, id).apply();
+        SettingsCopy.later(app);
         return diff(before, personal());
     }
 
@@ -96,8 +98,17 @@ final class ProfilePrefs implements SharedPreferences {
         SharedPreferences m = mine;
         if (m == null) return Collections.emptySet();
         Map<String, Object> before = personal();
-        m.edit().clear().apply();
+        m.edit().clear().putBoolean(SettingsCopy.MARK, true).apply();   // emptied on purpose, not lost
+        SettingsCopy.later(app);
         return diff(before, personal());
+    }
+
+    /** Writes a setting down as it already is, where it is read from: nobody chose anything, so nobody becomes its owner. */
+    synchronized void note(String key, Object value) {
+        Editor e = from(key).edit();
+        put(e, key, value);
+        e.apply();
+        SettingsCopy.later(app);
     }
 
     private Map<String, Object> personal() {
@@ -171,6 +182,17 @@ final class ProfilePrefs implements SharedPreferences {
 
     private static final Object REMOVE = new Object();
 
+    @SuppressWarnings("unchecked")
+    static void put(Editor e, String k, Object v) {
+        if (v == REMOVE) e.remove(k);
+        else if (v instanceof String) e.putString(k, (String) v);
+        else if (v instanceof Integer) e.putInt(k, (Integer) v);
+        else if (v instanceof Long) e.putLong(k, (Long) v);
+        else if (v instanceof Float) e.putFloat(k, (Float) v);
+        else if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
+        else if (v instanceof Set) e.putStringSet(k, (Set<String>) v);
+    }
+
     private final class Ed implements Editor {
         private final Map<String, Object> ops = new LinkedHashMap<>();
         private boolean clear;
@@ -187,7 +209,6 @@ final class ProfilePrefs implements SharedPreferences {
         @Override public boolean commit() { return write(true); }
         @Override public void apply() { write(false); }
 
-        @SuppressWarnings("unchecked")
         private boolean write(boolean now) {
             final Set<String> changed = new HashSet<>();
             boolean ok = true;
@@ -197,19 +218,8 @@ final class ProfilePrefs implements SharedPreferences {
                 Editor eb = base.edit(), eo = owners.edit();
                 SharedPreferences m = mine;
                 Editor em = m == null ? null : m.edit();
-                if (clear) { eb.clear(); if (em != null) em.clear(); eo.clear(); }
-                for (Map.Entry<String, Object> op : ops.entrySet()) {
-                    String k = op.getKey();
-                    Object v = op.getValue();
-                    Editor e = to(k, eo) == base ? eb : em;
-                    if (v == REMOVE) e.remove(k);
-                    else if (v instanceof String) e.putString(k, (String) v);
-                    else if (v instanceof Integer) e.putInt(k, (Integer) v);
-                    else if (v instanceof Long) e.putLong(k, (Long) v);
-                    else if (v instanceof Float) e.putFloat(k, (Float) v);
-                    else if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
-                    else if (v instanceof Set) e.putStringSet(k, (Set<String>) v);
-                }
+                if (clear) for (Editor e : new Editor[] {eb, em, eo}) if (e != null) e.clear().putBoolean(SettingsCopy.MARK, true);
+                for (Map.Entry<String, Object> op : ops.entrySet()) put(to(op.getKey(), eo) == base ? eb : em, op.getKey(), op.getValue());
                 if (now) {
                     ok = eb.commit();
                     if (em != null) ok &= em.commit();
@@ -221,6 +231,7 @@ final class ProfilePrefs implements SharedPreferences {
                 }
                 for (String k : ops.keySet()) if (!Objects.equals(before.get(k), value(k))) changed.add(k);
             }
+            SettingsCopy.later(app);
             if (!changed.isEmpty() && !listeners.isEmpty()) {
                 Runnable tell = () -> { for (String k : changed) for (OnSharedPreferenceChangeListener l : listeners) l.onSharedPreferenceChanged(ProfilePrefs.this, k); };
                 if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) tell.run(); else U.MAIN.post(tell);

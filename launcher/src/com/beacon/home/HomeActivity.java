@@ -13,6 +13,8 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.AnimatedImageDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -82,7 +84,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // hero
     private LinearLayout hero;
-    private TextView heroLabel, heroTitle, heroLine, heroRemaining;
+    private TextView heroTitle, heroLine, heroRemaining;
     private ImageView heroLogo;
     private LinearLayout heroProgRow;
     private View heroProgFill;
@@ -100,7 +102,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private float dockArrowY;
     private android.animation.ObjectAnimator dockArrowNod;
     private boolean dockArrowHooked;
-    private TextView cwCount, cwTonight;
     private int defaultFocusId = View.NO_ID;
     private boolean firstFocusDone;
 
@@ -199,6 +200,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.init(this);
         V.init(this);
         prefs = U.prefs(this);
+        Streaming.keepOrder(this);
         lowMem = U.lowMem(this);
         Img.setLowMem(lowMem);
         applyIntentExtras(getIntent());
@@ -1271,7 +1273,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private TextView ltSub, ltTitle, ltMark;
     private String ltState;
     private boolean ltBusy, ltChecking;
-    /** The newest Live TV release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
+    /** The newest Live TV app, and when it was looked up (checked again after 10 minutes). */
     private NuvioBeaconInstaller.Release ltLatest;
     private long ltCheckedAt;
 
@@ -1299,7 +1301,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         else setLtState(t(R.string.ver_select, have));
     }
 
-    /** Looks up the newest Live TV release in the background when Live TV is installed and the last look is stale. */
+    /** Looks up the newest Live TV app in the background when Live TV is installed and the last look is stale. */
     private void checkLiveTvUpdate(boolean force) {
         final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.LIVE_TV;
         if (ltBusy || ltChecking || NuvioBeaconInstaller.installed(this, t) == null) return;
@@ -1570,7 +1572,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 list.put(it.pkg, lbl != null ? lbl : it.pkg);
             }
             for (Apps.App a : apps) if (Apps.streams(a) && !list.containsKey(a.pkg)) list.put(a.pkg, a.label);
-            list.remove(NuvioBeaconInstaller.LIVE_TV.pkg);   // live TV never goes in the row (Nuvio.isLive), so there's nothing to choose
+            // live TV never goes in the row (Nuvio.isLive), so there's nothing to choose
+            list.remove(NuvioBeaconInstaller.LIVE_TV.pkg);
+            list.remove(Nuvio.HORIZON_LIVE_TV);
             if (list.isEmpty()) {
                 menuFirst = menuButton(Icon.INFO, t(R.string.page_cwapps), t(R.string.cwapps_empty), () -> {});
                 menuPanel.addView(menuFirst, lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
@@ -1822,7 +1826,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** Picture-first Continue watching tile: title and time left on the art, progress along the bottom. */
-    private View cwCard(final Nuvio.Item it, final int idx, final boolean big) {
+    private View cwCard(final Nuvio.Item it, final boolean big) {
         final int sz = cwSize(); // 0 Small, 1 Regular, 2 Large
         final int cardW = sz == 0 ? 124 : sz == 1 ? 160 : 220;
         final int cardH = sz == 0 ? 66 : sz == 1 ? 86 : 104;
@@ -1880,10 +1884,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
             ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
             V.tileGlow(t, has, 12, 1.06f);
-            if (has) {
-                cwCount.setText(cwItems.size() > 1 ? t(R.string.x_of_y, idx + 1, cwItems.size()) : "");
-                showItem(it, "");
-            }
+            if (has) showItem(it);
         });
         t.setOnClickListener(v -> Nuvio.open(this, it));
         // Continue-watching long-press menu removed: its actions need Nuvio Beacon.
@@ -2075,7 +2076,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         V.loadTheme(this);
         if (root.getBackground() != null) root.setBackgroundColor(V.BG);
         if (shade != null) shade.set(V.BG, null);
-        if (heroLabel != null) heroLabel.setTextColor(V.accent());
         paintCwHead(V.accent());
         if (heroProgFill != null) heroProgFill.setBackground(V.shape(V.accent(), 2, 0));
         redrawAll(root);
@@ -2248,8 +2248,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Fading each child directly keeps the overhang visible all the way through.
         hero.forceHasOverlappingRendering(false);
         hero.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
-        heroLabel = V.caps(this, "", 10, V.accent());
-        hero.addView(heroLabel);
         heroLogo = V.image(this, ImageView.ScaleType.FIT_START);
         heroLogo.setAdjustViewBounds(true);
         heroLogo.setMaxHeight(V.dp(78));
@@ -2287,11 +2285,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Hero text glides in: old fades out quickly, new fades in and rises 12 dp. */
     private Runnable pendingHero;
 
-    private void setHero(final Object key, final String label, final String title, final String logoUrl, final String line,
+    private void setHero(final Object key, final String title, final String logoUrl, final String line,
                          final float progress, final String remaining, final String art) {
         if (key != null && key.equals(heroKey)) { if (pendingHero != null) U.MAIN.removeCallbacks(pendingHero); return; }
         if (pendingHero != null) U.MAIN.removeCallbacks(pendingHero);
-        pendingHero = () -> setHeroNow(key, label, title, logoUrl, line, progress, remaining, art);
+        pendingHero = () -> setHeroNow(key, title, logoUrl, line, progress, remaining, art);
         U.MAIN.postDelayed(pendingHero, heroKey == null && "greet".equals(key) ? 0 : 140);
     }
 
@@ -2302,15 +2300,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private Object cwHeroKey;   // key of the Continue watching item the hero is (about to be) showing
     private boolean heroCw;     // true while the hero shows a Continue watching item: bigger artwork, no extra lines
 
-    private static final String LIVE_LOGO = "asset:live-tv-logo-v3.png";
+    private static final String LIVE_TILE = "asset:live-tv-tile.jpg";
+    /** The Live TV logo's letters glow; the glow reaches this far left of them, as a share of the picture's height. */
+    private static final float LIVE_GLOW = 1f / 12;
     private static final String LIVE_BACKDROP = "asset:live-backdrop-v7.jpg";
+
+    /** LIVE TV in gold letters and the TV icon: one picture for each language, named in its strings. */
+    private String liveLogo() { return "asset:" + t(R.string.live_logo); }
 
     /** Streaming service logos (and Live TV), decoded once when the row is built so the hero never waits for them. */
     private final java.util.Map<String, Bitmap> svcLogos = new java.util.concurrent.ConcurrentHashMap<>();
 
     private void prefetchServiceLogos() {
         final java.util.List<String> urls = new java.util.ArrayList<>();
-        urls.add(LIVE_LOGO);
+        urls.add(liveLogo());
         for (Streaming.Service sv : Streaming.visible(this)) if (!TextUtils.isEmpty(sv.logo)) urls.add(sv.logo);
         final Context ac = getApplicationContext();
         final int w = V.dp(420);
@@ -2351,6 +2354,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (token != heroToken) return;
         ViewGroup.LayoutParams lpl = heroLogo.getLayoutParams();
         if (lpl instanceof LinearLayout.LayoutParams) ((LinearLayout.LayoutParams) lpl).topMargin = cw ? 0 : V.dp(8);
+        int left = 0;
         if (cw) {
             // Fit into the box between the clock and the Continue watching heading, kept in proportion.
             // Never wider than about 36% of the screen, measured from the left edge (10% smaller than before).
@@ -2362,12 +2366,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             heroLogo.setMaxHeight(V.dp(151));
             heroLogo.setMaxWidth(Integer.MAX_VALUE);
         } else {
-            // streaming services and everything else: the original size, or less when the small label above it would touch the clock
+            // streaming services and everything else: the original size, or less when it would come close to the clock
             lpl.width = U.WRAP;
             lpl.height = U.WRAP;
-            heroLogo.setMaxHeight(Math.min(V.dp(78), roomForLogo()));
+            int maxH = Math.min(V.dp(78), roomForLogo());
+            heroLogo.setMaxHeight(maxH);
             heroLogo.setMaxWidth(V.dp(420));
+            // the letters, not their glow, start where the other logos and the text below them do
+            if ("svc:live".equals(heroKey)) left = -Math.round(maxH * LIVE_GLOW);
         }
+        if (lpl instanceof LinearLayout.LayoutParams) ((LinearLayout.LayoutParams) lpl).leftMargin = left;
         heroLogo.setLayoutParams(lpl);
         heroLogo.setImageBitmap(bm);
         // Hidden until it has been sized and placed, then faded in whole (no part of it appearing late).
@@ -2378,15 +2386,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         centerHeroLogo(cw);
     }
 
-    /** How tall a logo can be with its label still clear of the clock; the hero's text stands on the bottom of its box. */
+    /** How tall a logo can be and still stand clear of the clock; the hero's text stands on the bottom of its box. */
     private int roomForLogo() {
-        if (heroLabel.getVisibility() != View.VISIBLE || clockRow == null || clockRow.getHeight() == 0 || hero.getHeight() == 0) return Integer.MAX_VALUE;
+        if (clockRow == null || clockRow.getHeight() == 0 || hero.getHeight() == 0) return Integer.MAX_VALUE;
         int[] a = new int[2], b = new int[2];
         clockRow.getLocationInWindow(a);
         hero.getLocationInWindow(b);
-        int room = b[1] + hero.getHeight() - (a[1] + clockRow.getHeight()) - heroLabel.getLineHeight() - V.dp(8);
+        int room = b[1] + hero.getHeight() - (a[1] + clockRow.getHeight());
         if (heroLine.getVisibility() == View.VISIBLE) room -= heroLine.getLineHeight() + V.dp(8);
-        return Math.max(V.dp(40), room - V.dp(4));
+        return Math.max(V.dp(40), room - V.dp(12));
     }
 
     /**
@@ -2434,7 +2442,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (key != null && key.equals(heroKey) && !heroSwapping) loadHeroLogo(heroToken, url);
     }
 
-    private void setHeroNow(Object key, String label, String title, String logoUrl, String line,
+    private void setHeroNow(Object key, String title, String logoUrl, String line,
                             float progress, String remaining, String art) {
         if (key != null && key.equals(heroKey)) return;
         heroKey = key;
@@ -2448,9 +2456,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             int wantH = V.dp(heroCw ? 176 : 150);
             if (hlp.height != wantH) { hlp.height = wantH; hero.setLayoutParams(hlp); }
             hero.setGravity(heroCw ? Gravity.CENTER_VERTICAL : Gravity.BOTTOM); // Continue watching art sits centred between the menu and the heading
-            heroLabel.setText(label);
-            heroLabel.setVisibility(TextUtils.isEmpty(label) ? View.GONE : View.VISIBLE);
-            heroLabel.setTextColor(V.accent());
             heroTitle.setText(title);
             final String logo = !TextUtils.isEmpty(logoUrl) ? logoUrl
                     : key != null && key.equals(wantKey) && wantLogo != null ? wantLogo : null;
@@ -2522,13 +2527,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int to = raw == null ? V.themeAccent : ArtColor.asAccent(raw);
         final Integer target = raw == null ? null : to;
         shade.set(V.BG, raw == null ? null : ArtColor.asGlow(raw));
-        if (from == to) { V.artAccent = target; Ui.accent = V.accent(); heroLabel.setTextColor(V.accent()); paintCwHead(V.accent()); heroProgFill.setBackground(V.shape(V.accent(), 2, 0)); redrawAll(root); return; }
+        if (from == to) { V.artAccent = target; Ui.accent = V.accent(); paintCwHead(V.accent()); heroProgFill.setBackground(V.shape(V.accent(), 2, 0)); redrawAll(root); return; }
         final android.animation.ArgbEvaluator ev = new android.animation.ArgbEvaluator();
         accentFade = android.animation.ValueAnimator.ofFloat(0f, 1f);
         accentFade.setDuration(260);
         accentFade.addUpdateListener(a -> {
             V.artAccent = (Integer) ev.evaluate(a.getAnimatedFraction(), from, to);
-            heroLabel.setTextColor(V.artAccent);
             paintCwHead(V.artAccent);
             heroProgFill.setBackground(V.shape(V.artAccent, 2, 0));
             Ui.accent = V.artAccent;
@@ -2552,7 +2556,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Nothing to say until something is selected: the hero area starts out blank. */
     private void showGreeting() {
         heroKey = null;
-        setHero("greet", "", "", null, "", 0, null, null);
+        setHero("greet", "", null, "", 0, null, null);
     }
 
     // ------------------------------------------------------------------ rows
@@ -2598,10 +2602,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwHead = V.text(this, "", 18, 800, V.TEXT);   // white, with the profile's name in the theme colour
         paintCwHead(V.accent());
         h.addView(cwHead);
-        cwCount = V.text(this, "", 10, 400, U.alpha(V.TEXT, 0.6f));
-        h.addView(cwCount, lp(U.WRAP, U.WRAP, 10, 0, 0, 4));
-        cwTonight = V.text(this, "", 10, 400, U.alpha(V.TEXT, 0.6f));
-        h.addView(cwTonight, lp(U.WRAP, U.WRAP, 8, 0, 0, 4));
         cwBlock.addView(h);
         cwRow = row(cwBlock, 11);
         cwBlock.addView(space(8));
@@ -2710,6 +2710,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void fillRows() {
         if (cwRow == null) return;
+        if (rearrangeView != null && rearrangeView.isAttachedToWindow()) { rowsWait = true; return; }   // not under a tile you're moving
         boolean hadFocus = getCurrentFocus() != null && ui.hasFocus();
         fillContinue();
         fillServices();
@@ -2813,10 +2814,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Left/Right stop at the first and last item of a row instead of jumping to another row. */
     private static void stopAtEdges(LinearLayout row) {
         int n = row.getChildCount();
-        if (n == 0) return;
-        View first = row.getChildAt(0), last = row.getChildAt(n - 1);
-        first.setNextFocusLeftId(first.getId());
-        last.setNextFocusRightId(last.getId());
+        for (int i = 0; i < n; i++) {
+            View c = row.getChildAt(i);   // all of them: one that was moved away from an end must not still stop there
+            c.setNextFocusLeftId(i == 0 ? c.getId() : View.NO_ID);
+            c.setNextFocusRightId(i == n - 1 ? c.getId() : View.NO_ID);
+        }
     }
 
     private void focusDefault() {
@@ -2861,15 +2863,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwItems.clear();
         if (nuvio != null) for (Nuvio.Item it : nuvio.continueWatching) { if (cwAppShown(it.pkg) && cwItems.size() < CW_MAX) cwItems.add(it); }
         cwBlock.setVisibility(cwItems.isEmpty() ? View.GONE : View.VISIBLE);
-        int queued = 0;
-        for (int i = 0; i < cwItems.size(); i++) {
-            final Nuvio.Item it = cwItems.get(i);
-            final int idx = i;
-            long left = it.durationMs > 0 ? Math.max(0, it.durationMs - it.positionMs) : 0;
-            queued += left / 60000;
+        for (final Nuvio.Item it : cwItems) {
             final int style = cwStyle();
             if (style >= 2) {
-                View card = cwCard(it, idx, false);
+                View card = cwCard(it, false);
                 addToRow(cwRow, card);
                 continue;
             }
@@ -2938,17 +2935,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final float r = (rings ? ringPillR : pillR) + 5;
             p.setOnFocusChangeListener((v, has) -> {
                 V.stylePill(p, has, r, null);
-                if (has) {
-                    cwCount.setText(cwItems.size() > 1 ? t(R.string.x_of_y, idx + 1, cwItems.size()) : "");
-                    showItem(it, "");
-                }
+                if (has) showItem(it);
             });
             p.setOnClickListener(v -> Nuvio.open(this, it));
             // Continue-watching long-press menu removed: its actions need Nuvio Beacon.
             addToRow(cwRow, p);
         }
-        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        cwTonight.setText((hour >= 17 || hour < 3) && queued >= 10 ? t(R.string.tonight, Nuvio.duration(this, queued * 60000L)) : "");
     }
 
     /** Thin accent arc around a circular thumbnail showing how far through you are. */
@@ -2979,7 +2971,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return t(R.string.time_left, Nuvio.duration(this, left));
     }
 
-    private void showItem(Nuvio.Item it, String label) {
+    private void showItem(Nuvio.Item it) {
         String line = !TextUtils.isEmpty(it.episode) ? it.episode : it.meta(this);
         String remaining = null;
         if (it.durationMs > 0) {
@@ -2991,7 +2983,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final boolean art = true;   // title artwork is always on
         String logo = art ? it.logo : null;
         cwHeroKey = it.key();
-        setHero(it.key(), label, it.title, logo, "", 0, null, Img.sized(it.art(), "w1280"));
+        setHero(it.key(), it.title, logo, "", 0, null, Img.sized(it.art(), "w1280"));
         if (art && TextUtils.isEmpty(logo)) {
             final Object k = it.key();
             U.IO.execute(() -> {
@@ -3045,7 +3037,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 V.tileGlow(t, has, 12, 1.08f);
                 if (has) {
                     playGif(t, gif, Streaming.gif(sv.key), tw, th);
-                    setHero("svc:" + sv.key, t(R.string.streaming_on_nuvio), sv.name, sv.logo,
+                    setHero("svc:" + sv.key, sv.name, sv.logo,
                             t(R.string.svc_hero_sub), 0, null, sv.hero);
                 } else if (gifHost == t) {
                     stopGif();
@@ -3141,6 +3133,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private View rearrangeView;
     private LinearLayout rearrangeRow;
     private long rearrangeAt;
+    private boolean rowsWait;   // the rows are due to be filled again, once the tile is put down
 
     private boolean movable(View c) {
         return c != null && c.getTag() instanceof String && !"+".equals(c.getTag());
@@ -3157,6 +3150,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         target.requestFocus();
         liftTile(target, true);
         showRearrangeHint(row);
+        followTile(row, target);
+    }
+
+    /**
+     * While a tile is being moved its row scrolls along: the tile and its neighbours stay in sight, so you see where it
+     * goes next on either side. (The focus doesn't change as it moves, so the row wouldn't scroll by itself.)
+     */
+    private void followTile(final LinearLayout row, final View tile) {
+        if (!(row.getParent() instanceof HorizontalScrollView)) return;
+        final HorizontalScrollView hs = (HorizontalScrollView) row.getParent();
+        row.post(() -> {   // once the tiles have been laid out in their new places
+            if (rearrangeView != tile) return;
+            int i = row.indexOfChild(tile), last = row.getChildCount() - 1;
+            int from = row.getChildAt(Math.max(0, i - 1)).getLeft() - V.dp(EDGE), to = row.getChildAt(Math.min(last, i + 1)).getRight() + V.dp(EDGE);
+            hs.smoothScrollTo(AnchoredRow.toShow(from, to, hs.getScrollX(), hs.getWidth(), row.getWidth()), 0);
+        });
     }
 
     private View rearrangeHint;
@@ -3212,6 +3221,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private boolean handleRearrangeKey(KeyEvent e) {
+        if (!rearrangeView.isAttachedToWindow()) { endRearrange(false); return false; }   // its row was filled again: nothing is being moved any more
         int k = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) {
@@ -3244,6 +3254,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         row.addView(w, i, lp);
         if (!v.isFocused()) v.requestFocus();
         liftTile(v, true);
+        followTile(row, v);
         Sfx.move(1.3f);
     }
 
@@ -3261,7 +3272,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (row == svcRow) saveHomeServiceOrder(order);
             else {
                 List<String> cur = Apps.pins(this, apps);
-                for (String p : cur) if (!order.contains(p)) order.add(p); // uninstalled pins stay, at the end
+                order = Apps.reorder(cur, order);
                 if (!order.equals(cur)) {
                     // saving the pins reloads the apps and rebuilds the dock: keep the selection on the tile just placed
                     pendingFocusPkg = tag;
@@ -3269,7 +3280,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
             }
         }
-        if (save && row == svcRow) {
+        if (save && row == svcRow && !rowsWait) {
             // the tiles already sit in the saved order: just put this one down, so the selection never leaves it
             liftTile(v, false);
             stopAtEdges(svcRow);
@@ -3277,7 +3288,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         // rebuild from what's saved (this also puts everything back when cancelled)
-        if (row == svcRow) { fillServices(); stopAtEdges(svcRow); } else { fillApps(); stopAtEdges(appsRow); }
+        if (rowsWait) { rowsWait = false; fillRows(); }
+        else if (row == svcRow) { fillServices(); stopAtEdges(svcRow); }
+        else { fillApps(); stopAtEdges(appsRow); }
         U.MAIN.post(() -> {
             for (int i = 0; i < row.getChildCount(); i++) if (tag.equals(row.getChildAt(i).getTag())) { row.getChildAt(i).requestFocus(); break; }
         });
@@ -3305,6 +3318,36 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sheet.show();
     }
 
+    /** "Live TV" by the red dot and "TV Guide" under it, in Lume's language, placed as in the picture's own drawing (112 x 63). */
+    private static final class LiveWords extends View {
+        private final String live, guide;
+        private final Paint small, big;
+
+        LiveWords(Context c) {
+            super(c);
+            live = L.s(c, R.string.live_tile);
+            guide = L.s(c, R.string.tv_guide);
+            small = line(c, live, 6.7f, 400, 0xFFFBB063, 49.5f);
+            big = line(c, guide, 10.3f, 700, 0xFFFDFEFE, 56);
+        }
+
+        /** A line in that size, or smaller where the words are so long that they'd reach the TV icon. */
+        private static Paint line(Context c, String s, float size, int weight, int color, float room) {
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            p.setTypeface(V.font(c, weight));
+            p.setColor(color);
+            p.setTextSize(V.dpf(size));
+            float w = p.measureText(s);
+            if (w > V.dpf(room)) p.setTextSize(V.dpf(size) * V.dpf(room) / w);
+            return p;
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            c.drawText(live, V.dpf(14.1f), V.dpf(27.1f), small);
+            c.drawText(guide, V.dpf(8.1f), V.dpf(40.8f), big);
+        }
+    }
+
     private void addLiveTile(int tw, int th) {
         final FrameLayout t = new FrameLayout(this);
         t.setTag(LIVE_KEY);
@@ -3313,21 +3356,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setFocusableInTouchMode(true);
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
         V.round(t, 12);
-        // The Live TV app's banner: a static red card (red live dot over "TV Guide"), like Horizon's.
-        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF7A1420, 0xFF1A0A0E}));
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        col.setPadding(V.dp(14), 0, V.dp(10), 0);
-        TextView dot = V.caps(this, t(R.string.live_tv_dot), 8.5f, 0xFFFF6B6B);
-        dot.setSingleLine(true);
-        col.addView(dot, new LinearLayout.LayoutParams(-2, -2));
-        TextView name = V.text(this, t(R.string.tv_guide), 13, 800, V.TEXT);
-        name.setSingleLine(true);
-        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-2, -2);
-        np.topMargin = V.dp(2);
-        col.addView(name, np);
-        t.addView(col, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
+        // The picture has the TV icon, the red dot and the gold edge; the words over it follow Lume's language.
+        t.setBackgroundColor(0xFF140C08);
+        final ImageView cover = V.image(this, ImageView.ScaleType.CENTER_CROP);
+        t.addView(cover, new FrameLayout.LayoutParams(-1, -1));
+        Img.load(this, LIVE_TILE, tw, b -> { if (b != null) cover.setImageBitmap(b); });
+        t.addView(new LiveWords(this), new FrameLayout.LayoutParams(-1, -1));
         final View ring = new View(this);   // on top, so the outline is never hidden by the animation
         ring.setBackground(new V.Glow(11, 0f, 1));
         ring.setAlpha(0f);
@@ -3340,7 +3374,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 V.tileGlow(t, has, 12, 1.08f);
             if (has) {
                 stopGif();
-                setHero("svc:live", t(R.string.live_tv), t(R.string.tv_guide), LIVE_LOGO,
+                setHero("svc:live", t(R.string.tv_guide), liveLogo(),
                         t(R.string.live_hero_sub), 0, null, LIVE_BACKDROP);
             }
         });
@@ -3786,7 +3820,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (r != nuvio) return;
                 View f = getCurrentFocus();
                 int i = f != null && f.getParent() == cwRow ? cwRow.indexOfChild(f) : -1;
-                if (i >= 0 && i < cwItems.size()) { heroKey = null; showItem(cwItems.get(i), ""); }
+                if (i >= 0 && i < cwItems.size()) { heroKey = null; showItem(cwItems.get(i)); }
             });
         });
     }
@@ -4036,6 +4070,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             int max = Math.max(0, getChildAt(0).getWidth() - getWidth());
             int target = Math.max(0, Math.min(max, r.left - V.dp(EDGE)));
             return target - getScrollX();
+        }
+
+        /** Where a row {@code all} wide, scrolled to x, has to be scrolled to for from..to to be on a screen of this width: as little as possible. */
+        static int toShow(int from, int to, int x, int width, int all) {
+            if (to - from > width) x = (from + to - width) / 2;   // more than fits: the middle of it
+            else x = Math.min(from, Math.max(to - width, x));
+            return Math.max(0, Math.min(Math.max(0, all - width), x));
         }
     }
 }

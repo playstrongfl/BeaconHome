@@ -113,15 +113,16 @@
     <string name="left_done_by">%1$s left · done by %2$s</string>
     <string name="live_guide">Live TV guide</string>
     <string name="live_hero_sub">Channels with a full TV guide · watch here or in Nuvio</string>
+    <string name="live_tile">Live TV</string>
+    <string name="live_logo">live-tv-en.webp</string>
     <string name="live_tv">Live TV</string>
-    <string name="live_tv_dot">● Live TV</string>
     <string name="loading_channels">Loading channels…</string>
     <string name="loading_genre">Loading %1$s on %2$s…</string>
     <string name="loading_svc">Loading %1$s…</string>
     <string name="loading_x">Loading %1$s…</string>
     <string name="low_mem">Reduced memory mode</string>
     <string name="lt_download">Download Live TV app</string>
-    <string name="lt_sub">The stand-alone Live TV guide</string>
+    <string name="lt_sub">Adds the Live TV guide to your apps</string>
     <string name="lt_update">Update Live TV app</string>
     <string name="lt_update_avail">Update available · %1$s (you have %2$s)</string>
     <string name="mark_installed">INSTALLED</string>
@@ -239,7 +240,6 @@
     <string name="ss_start_sub">Preview it now · press any key to leave</string>
     <string name="ss_system">Use as Android TV screensaver</string>
     <string name="ss_system_sub">Opens the system screensaver picker</string>
-    <string name="streaming_on_nuvio">Streaming on Nuvio</string>
     <string name="style_cards">CARDS</string>
     <string name="style_circles">CIRCLES</string>
     <string name="style_pills">PILLS</string>
@@ -265,7 +265,6 @@
     <string name="to_google_msg">Turns Google\'s home back on and makes it the home screen. Its recommendations stay off. Lume stays installed: open it from your apps any time to switch back.</string>
     <string name="to_google_title">Go back to the Google TV home screen?</string>
     <string name="today">Today</string>
-    <string name="tonight">·  Tonight · about %1$s to catch up</string>
     <string name="try_another">⇄  Try another link (%1$d)</string>
     <string name="tuning">Tuning %1$s…</string>
     <string name="tv_guide">TV Guide</string>
@@ -301,7 +300,6 @@
     <string name="x_guide">%1$s guide</string>
     <string name="x_installed">%1$s installed</string>
     <string name="x_not_installed">%1$s not installed</string>
-    <string name="x_of_y">%1$d of %2$d</string>
     <string name="x_updated">%1$s updated</string>
     <string name="yes">Yes</string>
     <plurals name="channels_count">

@@ -113,15 +113,16 @@
     <string name="left_done_by">Quedan %1$s · termina a las %2$s</string>
     <string name="live_guide">Guía de Live TV</string>
     <string name="live_hero_sub">Canales con guía de TV completa · míralos aquí o en Nuvio</string>
+    <string name="live_tile">TV en vivo</string>
+    <string name="live_logo">live-tv-es.webp</string>
     <string name="live_tv">Live TV</string>
-    <string name="live_tv_dot">● Live TV</string>
     <string name="loading_channels">Cargando canales…</string>
     <string name="loading_genre">Cargando %1$s en %2$s…</string>
     <string name="loading_svc">Cargando %1$s…</string>
     <string name="loading_x">Cargando %1$s…</string>
     <string name="low_mem">Modo de memoria reducida</string>
     <string name="lt_download">Descargar app Live TV</string>
-    <string name="lt_sub">La guía de TV en directo independiente</string>
+    <string name="lt_sub">Añade la guía de Live TV a tus apps</string>
     <string name="lt_update">Actualizar app Live TV</string>
     <string name="lt_update_avail">Actualización disponible · %1$s (tienes %2$s)</string>
     <string name="mark_installed">INSTALADA</string>
@@ -239,7 +240,6 @@
     <string name="ss_start_sub">Vista previa ahora · pulsa cualquier tecla para salir</string>
     <string name="ss_system">Usar como salvapantallas de Android TV</string>
     <string name="ss_system_sub">Abre el selector de salvapantallas del sistema</string>
-    <string name="streaming_on_nuvio">En streaming en Nuvio</string>
     <string name="style_cards">TARJETAS</string>
     <string name="style_circles">CÍRCULOS</string>
     <string name="style_pills">PÍLDORAS</string>
@@ -265,7 +265,6 @@
     <string name="to_google_msg">Vuelve a activar el inicio de Google y lo pone como pantalla de inicio. Sus recomendaciones siguen desactivadas. Lume sigue instalado: ábrelo desde tus apps cuando quieras para volver.</string>
     <string name="to_google_title">¿Volver a la pantalla de inicio de Google TV?</string>
     <string name="today">Hoy</string>
-    <string name="tonight">·  Esta noche · unos %1$s para ponerte al día</string>
     <string name="try_another">⇄  Probar otro enlace (%1$d)</string>
     <string name="tuning">Sintonizando %1$s…</string>
     <string name="tv_guide">Guía de TV</string>
@@ -301,7 +300,6 @@
     <string name="x_guide">%1$s con guía</string>
     <string name="x_installed">%1$s instalada</string>
     <string name="x_not_installed">%1$s no se instaló</string>
-    <string name="x_of_y">%1$d de %2$d</string>
     <string name="x_updated">%1$s actualizada</string>
     <string name="yes">Sí</string>
     <plurals name="channels_count">

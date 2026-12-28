@@ -236,6 +236,14 @@ final class Apps {
         savePins(c, visible);
     }
 
+    /** The saved pins with the ones on screen in a new order; a pin that isn't there just now (its app is being updated, or gone) keeps its place. */
+    static List<String> reorder(List<String> saved, List<String> shown) {
+        List<String> out = new ArrayList<>();
+        int n = 0;
+        for (String p : saved) if (!shown.contains(p)) out.add(p); else if (n < shown.size()) out.add(shown.get(n++));
+        return out;
+    }
+
     static List<App> inCategory(List<App> all, String cat) {
         List<App> out = new ArrayList<>();
         for (App a : all) if (cat.equals(a.category)) out.add(a);

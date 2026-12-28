@@ -272,7 +272,15 @@ public class GuideActivity extends Activity {
         chipBar = new LinearLayout(this);
         chipBar.setGravity(Gravity.CENTER_VERTICAL);
         chipBar.setPadding(px, V.dp(18), px, V.dp(12));
-        chipBar.addView(V.caps(this, t(R.string.live_tv_dot), 10, 0xFFFF5A5A));
+        // LIVE TV and the TV icon, the same picture as on Home, in Lume's language; pulled left by its glow, so the
+        // letters line up with what's below them
+        final ImageView mark = V.image(this, ImageView.ScaleType.FIT_CENTER);
+        mark.setContentDescription(t(R.string.live_tv));
+        mark.setAdjustViewBounds(true);
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-2, V.dp(29));
+        mp.leftMargin = -V.dp(2.4f);
+        chipBar.addView(mark, mp);
+        Img.load(this, "asset:" + t(R.string.live_logo), V.dp(150), mark::setImageBitmap);
         chipCc = chip();
         chipBar.addView(chipCc, lp(-2, -2, 16, 0, 0, 0));
         chipCat = chip();
@@ -282,8 +290,12 @@ public class GuideActivity extends Activity {
         chipSrc = chip();
         chipBar.addView(chipSrc, lp(-2, -2, 8, 0, 0, 0));
         chipCount = V.text(this, "", 11, 600, 0x80FFFFFF);
-        chipBar.addView(chipCount, lp(-2, -2, 14, 0, 0, 0));
-        chipBar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+        V.ellipsize(chipCount);
+        // It gets the room that's left: where words run long, the count is cut short and the clock stays whole.
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, -2, 1f);
+        cp.leftMargin = V.dp(14);
+        cp.rightMargin = V.dp(10);
+        chipBar.addView(chipCount, cp);
         clock = V.text(this, "", 14, 700, V.TEXT);
         chipBar.addView(clock);
         panel.addView(chipBar, new LinearLayout.LayoutParams(-1, -2));
@@ -707,12 +719,12 @@ public class GuideActivity extends Activity {
 
     private static final Object WRITING = new Object();
 
-    /** Replaces the file in one go, so being cut off halfway (an update stops Lume wherever it is) leaves the old one. */
+    /** Replaces the file in one go, so being cut off halfway (an update stops Lume wherever it is, or the power goes) leaves the old one. */
     static void write(File f, String s) {
         synchronized (WRITING) {
             File part = new File(f.getPath() + ".part");
             try {
-                try (FileOutputStream o = new FileOutputStream(part)) { o.write(s.getBytes(StandardCharsets.UTF_8)); }
+                try (FileOutputStream o = new FileOutputStream(part)) { o.write(s.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); }
                 Files.move(part.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (Exception e) {
                 Log.w(TAG, "couldn't save " + f.getName(), e);

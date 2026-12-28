@@ -58,14 +58,15 @@ beacon updates itself from this repo's Releases:
 - Frosted glass, Smoke or Slate surfaces, Glow or Fill focus, a small, medium or large screen margin, navigation sounds, and the clock with the weather beside it.
 
 **Live TV guide**
-- Big live preview, filters for country, category, language and source, favourites, a see-through guide while watching, and "Open in Nuvio". It picks the sharpest version of each stream. Needs the Live TV addon below, or install the stand-alone **Live TV** app from *Updates & downloads*.
-- On a TV with its own tuner, pick **Antenna** in the country list to watch the TV's antenna channels in the same guide, with the listings the stations send. If the TV keeps those to itself (Sony does), they come from the free [epg.pw](https://epg.pw) instead: [antenna-listings.txt](launcher/assets/antenna-listings.txt) says which schedule belongs to which channel (Miami's stations and the national networks so far).
+- Big live preview, filters for country, category, language and source, favourites, a see-through guide while watching, and "Open in Nuvio". It picks the sharpest version of each stream. Needs the Live TV addon below. The **Live TV** app (from *Updates & downloads*, or [LiveTV.apk](livetv-app/LiveTV.apk)) puts this same guide among your apps with a banner of its own, and gives a remote's Live TV button something to open.
+- On a TV with its own tuner, pick **Antenna** in the country list to watch the TV's antenna channels in the same guide, with the listings the stations send. If the TV keeps those to itself (Sony does), they come from the free [epg.pw](https://epg.pw) instead. Channels go by what they are, not by the letters the station sends: 2.1 WPBT-HD shows as PBS. [antenna-channels.txt](launcher/assets/antenna-channels.txt) has the names and which schedule belongs to which channel (the stations of Miami and West Palm Beach and the national networks so far).
 
 **Screensaver**
 - A drifting-artwork screen used both for Home's idle mode and as the real Android TV screensaver. It shuffles Continue watching, Nuvio's rows and titles from your streaming services, and press OK on any title to open its details in Nuvio and play it. See *Using the screensaver* below.
 
 **Updates**
 - *beacon menu → Updates & downloads* updates beacon, installs **Nuvio Beacon** and the **Live TV** app, and shows a changelog. beacon checks about twice a day and tells you on Home when a build is out.
+- Every setting, the order of the dock and of the streaming row included, outlasts an update. They are kept twice on the device, and a build that would lose or rename a saved setting stops before it is made ([settings.txt](launcher/settings.txt) lists them all).
 
 ## What's inside
 

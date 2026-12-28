@@ -2,6 +2,7 @@ package com.beacon.home;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.text.TextUtils;
 import android.util.Log;
@@ -17,6 +18,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -149,6 +151,20 @@ final class Streaming {
         }
         for (Service s : ALL) if (!out.contains(s)) out.add(s);
         return out;
+    }
+
+    /**
+     * Writes down where every tile of the row stands, also when nobody has moved any: a later version with more services,
+     * or with an order of its own, then leaves the row as it is, and what's new comes after the rest.
+     */
+    static void keepOrder(Context c) {
+        SharedPreferences p = U.prefs(c);
+        String saved = p.getString("svc_order", "");
+        List<String> had = Arrays.asList(saved.split("\\|"));
+        StringBuilder sb = new StringBuilder(saved);
+        for (Service s : ALL) if (!had.contains(s.key)) sb.append(sb.length() > 0 ? "|" : "").append(s.key);
+        if (sb.length() > saved.length()) ProfilePrefs.get(c).note("svc_order", sb.toString());
+        if (!p.contains("live_pos")) ProfilePrefs.get(c).note("live_pos", 0);
     }
 
     static Set<String> hidden(Context c) {

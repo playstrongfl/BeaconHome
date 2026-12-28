@@ -96,13 +96,15 @@
     <string name="left_done_by">Sisa %1$s · selesai pukul %2$s</string>
     <string name="live_guide">Panduan Live TV</string>
     <string name="live_hero_sub">Saluran dengan panduan TV lengkap · tonton di sini atau di Nuvio</string>
+    <string name="live_tile">TV langsung</string>
+    <string name="live_logo">live-tv-in.webp</string>
     <string name="loading_channels">Memuat saluran…</string>
     <string name="loading_genre">Memuat %1$s di %2$s…</string>
     <string name="loading_svc">Memuat %1$s…</string>
     <string name="loading_x">Memuat %1$s…</string>
     <string name="low_mem">Mode hemat memori</string>
     <string name="lt_download">Unduh aplikasi Live TV</string>
-    <string name="lt_sub">Panduan TV langsung yang berdiri sendiri</string>
+    <string name="lt_sub">Menambahkan panduan Live TV ke aplikasi Anda</string>
     <string name="lt_update">Perbarui aplikasi Live TV</string>
     <string name="lt_update_avail">Pembaruan tersedia · %1$s (Anda punya %2$s)</string>
     <string name="mark_installed">TERPASANG</string>
@@ -208,7 +210,6 @@
     <string name="ss_start_sub">Pratinjau sekarang · tekan tombol apa saja untuk keluar</string>
     <string name="ss_system">Pakai sebagai screensaver Android TV</string>
     <string name="ss_system_sub">Membuka pemilih screensaver sistem</string>
-    <string name="streaming_on_nuvio">Streaming di Nuvio</string>
     <string name="style_cards">KARTU</string>
     <string name="style_circles">LINGKARAN</string>
     <string name="style_pills">PIL</string>
@@ -234,7 +235,6 @@
     <string name="to_google_msg">Mengaktifkan lagi beranda Google dan menjadikannya layar utama. Rekomendasinya tetap mati. Lume tetap terpasang: buka dari aplikasi Anda kapan saja untuk kembali.</string>
     <string name="to_google_title">Kembali ke layar utama Google TV?</string>
     <string name="today">Hari ini</string>
-    <string name="tonight">·  Malam ini · sekitar %1$s untuk mengejar</string>
     <string name="try_another">⇄  Coba tautan lain (%1$d)</string>
     <string name="tuning">Membuka %1$s…</string>
     <string name="tv_guide">Panduan TV</string>
@@ -269,7 +269,6 @@
     <string name="x_guide">%1$s dengan panduan</string>
     <string name="x_installed">%1$s terpasang</string>
     <string name="x_not_installed">%1$s tidak terpasang</string>
-    <string name="x_of_y">%1$d dari %2$d</string>
     <string name="x_updated">%1$s diperbarui</string>
     <string name="yes">Ya</string>
     <plurals name="channels_count">

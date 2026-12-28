@@ -4,6 +4,7 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.os.Build;
 import android.text.TextUtils;
@@ -32,15 +33,23 @@ final class NuvioBeaconInstaller {
     /** PendingIntent.FLAG_MUTABLE (API 31), written out because the build compiles against API 30. */
     private static final int FLAG_MUTABLE = 1 << 25;
 
-    /** An app beacon can download from a GitHub repo's Releases and install. */
+    /** An app Lume can download and install: from a GitHub repo's Releases or, with a url, one file of a known version. */
     static final class Target {
-        final String repo, pkg, name, cacheFile;
-        Target(String repo, String pkg, String name, String cacheFile) { this.repo = repo; this.pkg = pkg; this.name = name; this.cacheFile = cacheFile; }
+        final String repo, pkg, name, cacheFile, url, version;
+        Target(String repo, String pkg, String name, String cacheFile) { this(repo, pkg, name, cacheFile, null, null); }
+        Target(String repo, String pkg, String name, String cacheFile, String url, String version) {
+            this.repo = repo; this.pkg = pkg; this.name = name; this.cacheFile = cacheFile; this.url = url; this.version = version;
+        }
     }
 
     static final Target NUVIO = new Target(REPO, U.NUVIO_BEACON, "Nuvio", "nuvio-beacon.apk");
-    /** The stand-alone Live TV app (antgash/LiveTV); each release has a single LiveTV.apk. */
-    static final Target LIVE_TV = new Target("antgash/LiveTV", "com.horizon.livetv", "Live TV", "livetv.apk");
+    /**
+     * Lume's own Live TV app: a banner and an icon among the TV's apps that open Lume's guide. It's a file in Lume's
+     * repo and never part of a release, because Lume's updater takes the first APK of the newest release. When the
+     * file changes, change the version here too.
+     */
+    static final Target LIVE_TV = new Target(Updater.REPO, "local.tvguide", "Live TV", "livetv.apk",
+            "https://raw.githubusercontent.com/" + Updater.REPO + "/main/livetv-app/LiveTV.apk", "1.2");
 
     static final class Release {
         String tag, url;
@@ -60,6 +69,13 @@ final class NuvioBeaconInstaller {
     static void latest(Context c, Found cb) { latest(c, NUVIO, cb); }
 
     static void latest(Context c, final Target t, Found cb) {
+        if (t.url != null) {   // one file: nothing to look up
+            final Release only = new Release();
+            only.tag = t.version;
+            only.url = t.url;
+            U.MAIN.post(() -> cb.done(only, true));
+            return;
+        }
         U.IO.execute(() -> {
             Release r = null;
             boolean ok = false;
@@ -161,13 +177,19 @@ final class NuvioBeaconInstaller {
                     }
                 }
                 h.disconnect();
-                ok = r.size > 0 ? out.length() == r.size : out.length() > 50 * 1024; // the Live TV app is well under 1 MB
+                ok = r.size > 0 ? out.length() == r.size : isApp(app, out, t.pkg);
             } catch (Throwable ignored) {
             }
             if (!ok) { out.delete(); U.MAIN.post(() -> state.accept(L.s(c, R.string.download_failed))); return; }
             final boolean started = install(app, out, first, t);
             U.MAIN.post(() -> state.accept(L.s(c, started ? R.string.confirm_install : R.string.installer_failed)));
         });
+    }
+
+    /** Whether a download whose size wasn't known beforehand arrived whole and is that app. */
+    private static boolean isApp(Context c, File apk, String pkg) {
+        PackageInfo p = c.getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
+        return p != null && pkg.equals(p.packageName);
     }
 
     private static boolean install(Context c, File apk, boolean first, Target t) {

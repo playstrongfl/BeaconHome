@@ -96,13 +96,15 @@
     <string name="left_done_by">Faltam %1$s · termina às %2$s</string>
     <string name="live_guide">Guia do Live TV</string>
     <string name="live_hero_sub">Canais com guia de TV completo · assista aqui ou no Nuvio</string>
+    <string name="live_tile">TV ao vivo</string>
+    <string name="live_logo">live-tv-pt.webp</string>
     <string name="loading_channels">Carregando canais…</string>
     <string name="loading_genre">Carregando %1$s no %2$s…</string>
     <string name="loading_svc">Carregando %1$s…</string>
     <string name="loading_x">Carregando %1$s…</string>
     <string name="low_mem">Modo de memória reduzida</string>
     <string name="lt_download">Baixar o app Live TV</string>
-    <string name="lt_sub">O guia de TV ao vivo independente</string>
+    <string name="lt_sub">Adiciona o guia do Live TV aos seus apps</string>
     <string name="lt_update">Atualizar o app Live TV</string>
     <string name="lt_update_avail">Atualização disponível · %1$s (você tem %2$s)</string>
     <string name="mark_installed">INSTALADO</string>
@@ -208,7 +210,6 @@
     <string name="ss_start_sub">Ver agora · pressione qualquer tecla para sair</string>
     <string name="ss_system">Usar como protetor de tela do Android TV</string>
     <string name="ss_system_sub">Abre o seletor de protetor de tela do sistema</string>
-    <string name="streaming_on_nuvio">Streaming no Nuvio</string>
     <string name="style_cards">CARTÕES</string>
     <string name="style_circles">CÍRCULOS</string>
     <string name="style_pills">PÍLULAS</string>
@@ -234,7 +235,6 @@
     <string name="to_google_msg">Reativa o início do Google e o define como tela inicial. As recomendações dele continuam desativadas. O Lume continua instalado: abra pelos seus apps quando quiser voltar.</string>
     <string name="to_google_title">Voltar para a tela inicial do Google TV?</string>
     <string name="today">Hoje</string>
-    <string name="tonight">·  Hoje à noite · cerca de %1$s para colocar em dia</string>
     <string name="try_another">⇄  Tentar outro link (%1$d)</string>
     <string name="tuning">Sintonizando %1$s…</string>
     <string name="tv_guide">Guia de TV</string>
@@ -269,7 +269,6 @@
     <string name="x_guide">%1$s com guia</string>
     <string name="x_installed">%1$s instalado</string>
     <string name="x_not_installed">%1$s não foi instalado</string>
-    <string name="x_of_y">%1$d de %2$d</string>
     <string name="x_updated">%1$s atualizado</string>
     <string name="yes">Sim</string>
     <plurals name="channels_count">

@@ -112,6 +112,7 @@ final class Antenna {
         });
         Set<String> ids = new HashSet<>();
         Set<Long> announced = announced(c);
+        List<String> unknown = new ArrayList<>();
         int progs = 0, listed = 0;
         for (int i = 0; i < l.size(); i++) {
             GuideActivity.Ch ch = l.get(i);
@@ -121,7 +122,8 @@ final class Antenna {
             if (ch.id.isEmpty() || !ids.add(ch.id)) { ch.id = ch.no + " " + ch.name; if (!ids.add(ch.id)) { ch.id += " " + ch.row; ids.add(ch.id); } }
             if (announced == null || announced.contains(ch.row)) ch.progs = programmes(c, ch.row);
             progs += ch.progs.size();
-            if (ch.progs.isEmpty() && (ch.listing = AntennaListings.find(c, ch.no, ch.name)) != null) {
+            AntennaNames.Known known = AntennaNames.find(c, ch.no, ch.name);
+            if (ch.progs.isEmpty() && known != null && (ch.listing = known.listing) != null) {
                 listed++;
                 List<GuideActivity.Prog> p = AntennaListings.current(c).get(ch.listing);
                 if (p != null) ch.progs = p;
@@ -129,9 +131,12 @@ final class Antenna {
             } else {
                 ch.guide = !ch.progs.isEmpty();
             }
+            if (known == null) unknown.add(ch.no + " " + ch.name);
+            ch.name = known != null ? known.name : AntennaNames.readable(ch.name);   // last, because the id above has the station's own name in it
         }
         Log.i(TAG, "rows " + seen + ", antenna " + shown.size() + " shown + " + hidden.size() + " hidden, listed " + l.size()
-                + ", programmes from the TV " + progs + ", channels with a schedule on the internet " + listed);
+                + ", programmes from the TV " + progs + ", channels with a schedule on the internet " + listed
+                + ", names that aren't in the table " + unknown);
         return l;
     }
 

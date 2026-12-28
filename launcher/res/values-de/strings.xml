@@ -96,13 +96,15 @@
     <string name="left_done_by">Noch %1$s · fertig um %2$s</string>
     <string name="live_guide">Live-TV-Programm</string>
     <string name="live_hero_sub">Sender mit vollem TV-Programm · hier oder in Nuvio ansehen</string>
+    <string name="live_tile">Live-TV</string>
+    <string name="live_logo">live-tv-de.webp</string>
     <string name="loading_channels">Sender werden geladen…</string>
     <string name="loading_genre">%1$s bei %2$s wird geladen…</string>
     <string name="loading_svc">%1$s wird geladen…</string>
     <string name="loading_x">%1$s wird geladen…</string>
     <string name="low_mem">Speichersparmodus</string>
     <string name="lt_download">Live-TV-App herunterladen</string>
-    <string name="lt_sub">Das eigenständige Live-TV-Programm</string>
+    <string name="lt_sub">Fügt das Live-TV-Programm deinen Apps hinzu</string>
     <string name="lt_update">Live-TV-App aktualisieren</string>
     <string name="lt_update_avail">Update verfügbar · %1$s (du hast %2$s)</string>
     <string name="mark_installed">INSTALLIERT</string>
@@ -208,7 +210,6 @@
     <string name="ss_start_sub">Jetzt ansehen · beliebige Taste zum Beenden</string>
     <string name="ss_system">Als Android-TV-Bildschirmschoner verwenden</string>
     <string name="ss_system_sub">Öffnet die Bildschirmschoner-Auswahl des Systems</string>
-    <string name="streaming_on_nuvio">Streaming in Nuvio</string>
     <string name="style_cards">KARTEN</string>
     <string name="style_circles">KREISE</string>
     <string name="style_pills">PILLEN</string>
@@ -234,7 +235,6 @@
     <string name="to_google_msg">Schaltet Googles Startbildschirm wieder ein und macht ihn zum Startbildschirm. Seine Empfehlungen bleiben aus. Lume bleibt installiert: öffne es jederzeit über deine Apps, um zurückzuwechseln.</string>
     <string name="to_google_title">Zurück zum Google-TV-Startbildschirm?</string>
     <string name="today">Heute</string>
-    <string name="tonight">·  Heute Abend · etwa %1$s zum Aufholen</string>
     <string name="try_another">⇄  Anderen Link versuchen (%1$d)</string>
     <string name="tuning">%1$s wird eingestellt…</string>
     <string name="tv_guide">TV-Programm</string>
@@ -269,7 +269,6 @@
     <string name="x_guide">%1$s mit Programm</string>
     <string name="x_installed">%1$s installiert</string>
     <string name="x_not_installed">%1$s nicht installiert</string>
-    <string name="x_of_y">%1$d von %2$d</string>
     <string name="x_updated">%1$s aktualisiert</string>
     <string name="yes">Ja</string>
     <plurals name="channels_count">

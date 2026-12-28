@@ -1,0 +1,89 @@
+# Everything Lume keeps on a TV, by the name it is saved under. check_settings.py compares this list with the code at every
+# build and stops it when something is missing or has changed: an update like that would put people's choices back to the
+# defaults. To rename or drop something on purpose, first have Lume carry the old value over, then change the line here.
+
+# What makes a new version an update of the Lume that is on the TV, and not another app
+app com.beacon.home
+key 263f8dc64c4c59dcdacf3fa1201da9fd39c323c7cab43d3e0558d635e355041e
+
+# The settings files (one more for each Nuvio profile with choices of its own)
+file home
+file home_owners
+file home_profile_
+
+# The streaming services: the order of the row and what is hidden are saved by these names
+service appletv
+service criterion
+service crunchyroll
+service discovery
+service disney
+service hulu
+service max
+service mgm
+service netflix
+service paramount
+service peacock
+service prime
+service shudder
+service tubi
+
+# What people choose ("profile": can be different for each Nuvio profile; *: followed by an app or a country)
+setting ambient_min Int
+setting app_lang String profile
+setting app_style Int profile
+setting art_colours Boolean profile
+setting cat_* String
+setting cw_rings Boolean profile
+setting cw_size Int
+setting cw_style Int profile
+setting cwshow_* Boolean
+setting edge Int profile
+setting focus_glow Boolean profile
+setting guide_cat* String
+setting guide_cc String
+setting guide_fav StringSet
+setting guide_lang* String
+setting guide_src String
+setting hero_fill Boolean
+setting hero_secs Int
+setting hide_* Boolean
+setting lift_astronaut Boolean
+setting live_hidden Boolean profile
+setting live_pos Int profile
+setting low_mem Boolean
+setting nextdns_id String
+setting nextdns_key String
+setting nuvio_pkg String
+setting pins String profile
+setting scene_secs Int
+setting scene_sound Boolean
+setting scenes_off String
+setting start_mars Boolean
+setting surface Int profile
+setting svc_hidden String profile
+setting svc_off Boolean profile
+setting svc_order String profile
+setting theme String profile
+setting theme_mode String profile
+setting tmdb_key String
+setting update_check Boolean
+setting weather Boolean
+setting wx_city String
+setting wx_lat Long
+setting wx_lon Long
+
+# What Lume notes down by itself
+setting count_* Int
+setting guide_cc_last String
+setting guide_last String
+setting guide_srcf String
+setting installing Long
+setting last_* Long
+setting last_nuvio_accent Int
+setting nuvio_profiles_cache String
+setting pin_* Boolean
+setting settings_profile String
+setting t Long
+setting update_last Long
+setting update_pend_code Long
+setting update_pend_pub Long
