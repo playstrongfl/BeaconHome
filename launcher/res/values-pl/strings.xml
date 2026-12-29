@@ -219,7 +219,7 @@
     <string name="surface">Powierzchnia</string>
     <string name="svc_genre">%1$s · Gatunek</string>
     <string name="svc_header">Serwisy streamingowe</string>
-    <string name="svc_hero_sub">Top 10 filmów · Popularne seriale · Nowości</string>
+    <string name="svc_hero_sub">Najnowsze, najlepsze i popularne filmy i seriale</string>
     <string name="svc_load_failed">Nie udało się teraz wczytać %1$s. Sprawdź połączenie z internetem.</string>
     <string name="switch_failed">Nie udało się zmienić profilu Nuvio</string>
     <string name="switched_to">Przełączono na %1$s</string>

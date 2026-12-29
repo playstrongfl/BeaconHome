@@ -219,7 +219,7 @@
     <string name="surface">Bề mặt</string>
     <string name="svc_genre">%1$s · Thể loại</string>
     <string name="svc_header">Dịch vụ phát trực tuyến</string>
-    <string name="svc_hero_sub">Top 10 phim · Phim bộ phổ biến · Mới ra mắt</string>
+    <string name="svc_hero_sub">Phim và phim bộ mới nhất, hay nhất và phổ biến</string>
     <string name="svc_load_failed">Hiện không tải được %1$s. Hãy kiểm tra kết nối Internet.</string>
     <string name="switch_failed">Không đổi được hồ sơ Nuvio</string>
     <string name="switched_to">Đã chuyển sang %1$s</string>

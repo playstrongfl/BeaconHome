@@ -219,7 +219,7 @@
     <string name="surface">Superficie</string>
     <string name="svc_genre">%1$s · Genere</string>
     <string name="svc_header">Servizi di streaming</string>
-    <string name="svc_hero_sub">Top 10 film · Serie popolari · Nuove uscite</string>
+    <string name="svc_hero_sub">Film e serie recenti, più votati e popolari</string>
     <string name="svc_load_failed">Impossibile caricare %1$s ora. Controlla la connessione a Internet.</string>
     <string name="switch_failed">Impossibile cambiare profilo Nuvio</string>
     <string name="switched_to">Profilo: %1$s</string>

@@ -48,7 +48,7 @@ beacon updates itself from this repo's Releases:
 **Home**
 - **Continue watching** from Nuvio, with time left and "done by" time, in three looks: pills, rings (the default) or poster cards. Long-press an item for **Go to details, Start from beginning, Mark as watched** or **Remove**. These actions need [Nuvio Beacon](https://github.com/antgash/NuvioTVbeacon/blob/beacon/BEACON.md).
 - **Title artwork** (the logo) instead of plain text for the focused show or movie, with the picture behind it.
-- **Streaming services** row (Netflix, Prime Video, Apple TV, Hulu, Max, Paramount+ and more) plus a Live TV tile. Each service opens a Nuvio-powered page with its Top 10, popular and new titles, and genres. Rearrange or hide tiles, and add them back from the **+** tile. You can also hide the whole row in *System*.
+- **Streaming services** row (Netflix, Prime Video, Apple TV, Hulu, Max, Paramount+ and more) plus a Live TV tile. Each service opens a Nuvio-powered page with its latest, top and popular movies and series, and genres. Rearrange or hide tiles, and add them back from the **+** tile. You can also hide the whole row in *System*.
 - **Your apps** in a dock you can pin to (up to 10) in three styles: Pill, Circle or Cards. Long-press for Open, Rearrange or Unpin. Down on the dock opens **All apps**, which updates as soon as you uninstall something.
 - **Nuvio profile button** in the top bar to switch profiles. It works with Nuvio Beacon, which shares its profiles with launchers.
 - Each row remembers your place, and Left and Right stop at the end of a row.

@@ -249,7 +249,7 @@
     <string name="surface">Surface</string>
     <string name="svc_genre">%1$s · Genre</string>
     <string name="svc_header">Streaming services</string>
-    <string name="svc_hero_sub">Top 10 movies · Popular series · New releases</string>
+    <string name="svc_hero_sub">Latest, top and popular movies and series</string>
     <string name="svc_load_failed">Couldn\'t load %1$s right now. Check the internet connection.</string>
     <string name="switch_failed">Couldn\'t switch Nuvio profile</string>
     <string name="switched_to">Switched to %1$s</string>

@@ -219,7 +219,7 @@
     <string name="surface">Yüzey</string>
     <string name="svc_genre">%1$s · Tür</string>
     <string name="svc_header">Yayın hizmetleri</string>
-    <string name="svc_hero_sub">İlk 10 film · Popüler diziler · Yeni çıkanlar</string>
+    <string name="svc_hero_sub">En yeni, en iyi ve popüler film ve diziler</string>
     <string name="svc_load_failed">%1$s şu an yüklenemedi. İnternet bağlantısını kontrol edin.</string>
     <string name="switch_failed">Nuvio profili değiştirilemedi</string>
     <string name="switched_to">%1$s profiline geçildi</string>

@@ -219,7 +219,7 @@
     <string name="surface">सतह</string>
     <string name="svc_genre">%1$s · शैली</string>
     <string name="svc_header">स्ट्रीमिंग सेवाएँ</string>
-    <string name="svc_hero_sub">टॉप 10 फ़िल्में · लोकप्रिय सीरीज़ · नई रिलीज़</string>
+    <string name="svc_hero_sub">नई, टॉप और लोकप्रिय फ़िल्में और सीरीज़</string>
     <string name="svc_load_failed">%1$s अभी लोड नहीं हो सका। इंटरनेट कनेक्शन जाँचें।</string>
     <string name="switch_failed">Nuvio प्रोफ़ाइल नहीं बदल सकी</string>
     <string name="switched_to">%1$s पर बदला</string>

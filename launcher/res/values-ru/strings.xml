@@ -226,7 +226,7 @@
     <string name="surface">Поверхность</string>
     <string name="svc_genre">%1$s · Жанр</string>
     <string name="svc_header">Стриминговые сервисы</string>
-    <string name="svc_hero_sub">Топ-10 фильмов · Популярные сериалы · Новинки</string>
+    <string name="svc_hero_sub">Новые, лучшие и популярные фильмы и сериалы</string>
     <string name="svc_load_failed">Сейчас не удалось загрузить %1$s. Проверьте подключение к интернету.</string>
     <string name="switch_failed">Не удалось сменить профиль Nuvio</string>
     <string name="switched_to">Профиль: %1$s</string>

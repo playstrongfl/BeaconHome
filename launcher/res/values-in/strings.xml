@@ -219,7 +219,7 @@
     <string name="surface">Permukaan</string>
     <string name="svc_genre">%1$s · Genre</string>
     <string name="svc_header">Layanan streaming</string>
-    <string name="svc_hero_sub">10 film teratas · Serial populer · Rilis baru</string>
+    <string name="svc_hero_sub">Film dan serial terbaru, terbaik, dan populer</string>
     <string name="svc_load_failed">Tidak bisa memuat %1$s sekarang. Periksa koneksi internet.</string>
     <string name="switch_failed">Tidak bisa mengganti profil Nuvio</string>
     <string name="switched_to">Beralih ke %1$s</string>
